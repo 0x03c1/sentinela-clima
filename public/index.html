@@ -57,7 +57,7 @@ main:focus{outline:none}
 .chips button{min-height:34px;padding:4px 12px;font-size:14px;background:rgba(79,193,198,.1);color:var(--ink);border:1px solid var(--line);font-weight:500}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:stretch}
 .mapwrap{display:flex;flex-direction:column;gap:6px}
-#map{flex:1;min-height:360px;border-radius:14px;border:1px solid var(--line);background:#0a1230}
+#map{isolation:isolate;flex:1;min-height:360px;border-radius:14px;border:1px solid var(--line);background:#0a1230}
 .hint{margin:0;color:var(--mut);font-size:13px}
 .locline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
 .locline span{color:var(--mut);font-size:14px}
@@ -76,6 +76,7 @@ main:focus{outline:none}
 .tabs button:hover{color:var(--ink);filter:none}
 .tabs button:focus-visible{outline-offset:-3px}
 .tab[hidden]{display:none}
+[hidden]{display:none!important}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .grid2>.card{margin-bottom:16px}
@@ -123,7 +124,7 @@ footer{color:var(--mut);font-size:13px}
 .outlook p{margin:0 0 8px;max-width:90ch}
 .hz{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
 .hz0{background:rgba(87,199,133,.18);color:#9be7b8}.hz1{background:rgba(247,228,99,.18);color:#f7e463}.hz2{background:rgba(245,159,74,.22);color:#ffc27a}.hz3{background:rgba(232,69,44,.3);color:#ffc2b6}
-td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+@media(min-width:601px){td.hcell{min-width:15em}}td.hcell small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .health{border-left:6px solid var(--ok)}.health.l1{border-left-color:var(--yel)}.health.l2{border-left-color:var(--org)}.health.l3{border-left-color:var(--red)}
 .health h4{font-size:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.health h4 .hz{font-size:14px}
 .health ul{margin:6px 0 0;padding-left:20px}.health li{margin:4px 0}
@@ -133,17 +134,29 @@ td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:
 .alertbadge{display:block;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--yel);color:var(--ink);text-decoration:none;font-size:15px}
 .alertbadge:hover{background:var(--panel2)}.alertbadge.al2{border-left-color:var(--org)}.alertbadge.al3{border-left-color:var(--red)}
 .alerts{border-left:6px solid var(--ok)}.alerts.al1{border-left-color:var(--yel)}.alerts.al2{border-left-color:var(--org)}.alerts.al3{border-left-color:var(--red)}
-.alerts:focus{outline:none}
+.alerts:focus{outline:none}.alerts.alx{border-left-color:var(--mut)}
+.aviso{border-top:1px solid var(--line);padding-top:6px;margin-top:8px}
+#stGeo:empty{display:none}
 .alert{background:var(--panel2);border-radius:10px;padding:12px 14px;margin:10px 0;border-left:4px solid var(--yel)}.alert.al2{border-left-color:var(--org)}.alert.al3{border-left-color:var(--red)}
 .alert header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}.alert header small{color:var(--mut)}.alert p{margin:6px 0}.alert .when{color:var(--mut);font-size:14px}
 .alv{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(247,228,99,.2);color:#f7e463}.alv.al2{background:rgba(245,159,74,.24);color:#ffc27a}.alv.al3{background:rgba(232,69,44,.32);color:#ffc2b6}
 .offalert{margin:6px 0 4px;padding:8px 10px;border-radius:8px;background:rgba(245,159,74,.14);border:1px solid rgba(245,159,74,.4)}
+.now .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.resumo{margin:0 0 12px;font-size:17px;line-height:1.5;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}.resumo:empty{display:none}.resumo b{color:#fff}
+.tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+details.tech{padding:0}details.tech>summary{padding:14px 16px;font-weight:700;font-size:16px;min-height:48px;color:var(--teal)}details.tech[open]{padding:0 16px 4px}details.tech[open]>summary{padding-inline:0}
+details.tech .card{background:var(--panel2)}
+.health details{margin-top:12px}.health details>summary{font-weight:700;color:var(--teal)}
+.alert details{margin-top:6px}
 .sos{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(232,69,44,.14);border:1px solid rgba(232,69,44,.45)}
 .leaflet-container{background:#0a1230;font-family:inherit}
 .leaflet-container .leaflet-control-attribution{background:rgba(10,18,48,.88);color:var(--mut)}
 .leaflet-container .leaflet-control-attribution a{color:var(--teal)}
 @media(pointer:coarse){.chips button,button.sm,.quick button,.chip .x{min-height:44px;min-width:44px}.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}}
-@media(max-width:900px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}#map{min-height:300px}}
+@media(max-width:900px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}.hero .wrap{display:flex;flex-direction:column}.now{order:-1}#map{min-height:220px}}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.chips button{flex:none}
+  .note,.hint,.kpi small,.hbox small,td.hcell small,.st,.ctrls label{font-size:14px}.hz,.pill,.alv{font-size:13px}
+  .risk,.hgrid,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:22px}.rk b{font-size:24px}.hbox b{font-size:21px}.resumo{font-size:16px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut);white-space:normal;text-align:start}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -152,62 +165,69 @@ td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="top band"><div class="wrap">
   <div class="brand"><h1>Sentinela Clima</h1>
-  <p>Probabilidades de chuva, calor, vento e tempestade para amanhã, impacto do El Niño por local, risco sísmico e cheias de rios, calculados a partir de dados abertos e verificáveis.</p></div>
+  <p>O tempo de hoje e amanhã na sua cidade, alertas oficiais e cuidados com a saúde.</p></div>
   <form id="sf" class="search" autocomplete="off">
-    <input id="q" type="search" placeholder="Buscar cidade (ex.: Petrolândia, Recife, Porto Alegre)" aria-label="Buscar cidade">
+    <input id="q" type="search" placeholder="Digite sua cidade" aria-label="Buscar cidade">
     <button type="submit">Buscar</button>
     <button type="button" id="geo" class="ghost">Minha localização</button>
     <ul id="sugg" class="sugg" hidden></ul>
   </form>
+  <div class="st" id="stGeo"></div>
   <div class="chips" id="chips"></div>
 </div></header>
 
 <section class="hero band"><div class="wrap">
-  <div class="mapwrap"><div id="map" role="region" aria-label="Mapa interativo: clique para analisar um ponto; setas movem o mapa e + e − mudam o zoom"></div><p class="hint">Clique no mapa para analisar qualquer ponto (para rios, clique sobre o canal).</p></div>
+  <div class="mapwrap"><div id="map" role="region" aria-label="Mapa interativo: clique para analisar um ponto; setas movem o mapa e + e − mudam o zoom"></div><p class="hint">Toque ou clique no mapa para escolher outro ponto (para rios, escolha um ponto sobre o canal).</p></div>
   <div class="now">
     <div class="locline"><h2 id="locName">Carregando...</h2><span id="locMeta"></span></div>
+    <p class="resumo" id="resumo" role="status"></p>
     <div class="kpis" id="kpis"></div>
     <a id="alertBadge" class="alertbadge" href="#alertas" hidden></a>
-    <div id="oniBadge" class="oni"></div>
   </div>
 </div></section>
 
 <nav class="tabs scroll" id="tabs" role="tablist" aria-label="Seções da análise">
-  <button role="tab" data-tab="amanha" aria-selected="true">Amanhã</button>
-  <button role="tab" data-tab="enso" aria-selected="false">El Niño e clima local</button>
-  <button role="tab" data-tab="regioes" aria-selected="false">Comparar regiões</button>
-  <button role="tab" data-tab="anos" aria-selected="false">Clima por ano</button>
+  <button role="tab" data-tab="amanha" aria-selected="true">Previsão</button>
+  <button role="tab" data-tab="enso" aria-selected="false">El Niño</button>
+  <button role="tab" data-tab="regioes" aria-selected="false">Regiões</button>
+  <button role="tab" data-tab="anos" aria-selected="false">Por ano</button>
   <button role="tab" data-tab="sismos" aria-selected="false">Terremotos</button>
-  <button role="tab" data-tab="rios" aria-selected="false">Rios e cheias</button>
-  <button role="tab" data-tab="metodo" aria-selected="false">Fontes e método</button>
+  <button role="tab" data-tab="rios" aria-selected="false">Rios</button>
+  <button role="tab" data-tab="metodo" aria-selected="false">Fontes</button>
 </nav>
 
 <main id="conteudo" tabindex="-1">
 <section id="tab-amanha" class="tab band"><div class="wrap">
   <div class="st" id="stAm"></div>
   <section class="card alerts" id="alertas" aria-live="polite"></section>
-  <h3 id="amTitle">Previsão probabilística para amanhã</h3>
-  <p class="lead">Cada probabilidade é a fração de membros de ensemble (ECMWF IFS, GFS e ICON) que atingem o limiar. São dezenas de simulações independentes do mesmo dia: a amostra que dá a incerteza real da previsão.</p>
-  <div class="risk" id="risks"></div>
   <div class="card health" id="health" aria-live="polite" hidden></div>
-  <div class="grid2">
-    <div class="card"><h4>Chuva de amanhã em cada membro do ensemble</h4><div class="fig h260"><canvas id="cHist"></canvas></div><p class="note" id="histNote"></p></div>
-    <div class="card"><h4>Amanhã comparado à climatologia desta época</h4><div id="climTom"><p class="note">Aguardando a série histórica ERA5...</p></div></div>
-  </div>
-  <div class="card"><h4>Próximas 72 horas</h4><div class="fig h300"><canvas id="c72"></canvas></div><p class="note" id="n72"></p></div>
-  <div class="card"><h4>Próximos dias</h4><div class="scroll"><table id="t7"></table></div><p class="note">Saúde: maior risco do dia entre calor (índice de calor da NOAA), ar seco, sol (UV) e frio. Detalhes e orientações no quadro "Saúde amanhã".</p></div>
-  <div class="card"><h4>Concordância entre modelos para amanhã</h4><div class="scroll"><table id="tModels"></table></div><p class="note">Quando os modelos discordam muito, a previsão é menos confiável.</p></div>
+  <div class="card"><h4>Próximos dias</h4><div class="scroll"><table id="t7" class="stack"></table></div><p class="note">Saúde: maior risco do dia entre calor, ar seco, sol (UV) e frio; quando há alerta oficial, vale o alerta.</p></div>
+  <h3 id="amTitle">Chances para amanhã</h3>
+  <p class="lead" id="amLead">Rodamos a previsão de amanhã cerca de 120 vezes, com centros de meteorologia da Europa, dos Estados Unidos e da Alemanha. A chance é a parte dessas simulações em que o evento acontece: 30% quer dizer 3 em cada 10.</p>
+  <div class="risk" id="risks"></div>
+  <p class="note" id="riskLow" hidden></p>
+  <div class="card" id="card72"><h4>Próximas 72 horas</h4><div class="fig h300"><canvas id="c72"></canvas></div><p class="note" id="n72"></p></div>
+  <details class="card tech" id="techDetails"><summary>Detalhes técnicos da previsão</summary>
+    <div class="grid2">
+      <div class="card"><h4>Quanta chuva as simulações preveem para amanhã</h4><div class="fig h260"><canvas id="cHist"></canvas></div><p class="note" id="histNote"></p></div>
+      <div class="card"><h4>Amanhã comparado ao normal desta época</h4><div id="climTom"><p class="note">Aguardando a série histórica...</p></div></div>
+    </div>
+    <div class="card"><h4>Os centros de previsão concordam?</h4><div class="scroll"><table id="tModels" class="stack"></table></div><p class="note">Quando os centros discordam muito, a previsão é menos confiável.</p></div>
+  </details>
 </div></section>
 
 <section id="tab-enso" class="tab band" hidden><div class="wrap">
   <div class="st" id="stEn"></div>
+  <div id="oniBadge" class="oni" style="margin:0 0 16px"></div>
+  <div class="card" id="ensoResumo" hidden></div>
+  <details class="card tech" id="ensoCtrls"><summary>Ajustar a análise</summary>
   <div class="ctrls">
     <label>Variável<select id="selVar"><option value="P">Chuva</option><option value="T">Temperatura média</option></select></label>
     <label>ONI medido antes (meses)<select id="selLag"></select></label>
     <label>Eventos análogos<select id="selType"><option value="EN">El Niño</option><option value="LN">La Niña</option></select></label>
     <label>Intensidade mínima (pico do ONI)<select id="selTh"><option value="0.5">0,5 (fraco)</option><option value="1">1,0 (moderado)</option><option value="1.5" selected>1,5 (forte)</option><option value="2">2,0 (muito forte)</option></select></label>
     <label>Estação da dispersão<select id="selSeason"></select></label>
-  </div>
+  </div></details>
   <div class="kpis" id="nowClim" style="margin-bottom:16px"></div>
   <div class="card"><h4>Índice Oceânico Niño (ONI), 1950 até hoje</h4><div class="fig h220"><canvas id="cOni"></canvas></div><p class="note">Vermelho: El Niño (ONI ≥ +0,5 °C por 5 trimestres seguidos). Azul: La Niña (≤ −0,5 °C). Fonte: NOAA CPC, ERSSTv5.</p></div>
   <div class="card"><h4 id="hAn">Perspectiva por anos análogos</h4><p id="anIntro" class="lead"></p><div class="fig h320"><canvas id="cAn"></canvas></div><div class="scroll" style="margin-top:12px"><table id="tAn"></table></div></div>
@@ -223,7 +243,7 @@ td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:
 </div></section>
 
 <section id="tab-regioes" class="tab band" hidden><div class="wrap">
-  <p class="lead">Para cada local, a correlação entre o ONI e a chuva da estação escolhida (ERA5, 1979 em diante) e o que aconteceu com a chuva nos anos de El Niño forte e de La Niña. Com o ONI medido alguns meses antes, isso vira uma perspectiva para a próxima estação. Os locais são consultados um por vez, com pausa, para respeitar o limite gratuito da Open-Meteo; resultados ficam guardados no navegador por um mês.</p>
+  <p class="lead">Compare como o El Niño costuma mexer com a chuva de várias cidades e veja a tendência para a próxima estação. Toque em Calcular para consultar os dados (uma cidade por vez; ficam guardados no navegador por um mês).</p>
   <div class="ctrls">
     <label>Estação<select id="rgSeason"></select></label>
     <label>ONI medido antes (meses)<select id="rgLag"></select></label>
@@ -264,18 +284,19 @@ td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:
   <p class="lead">Terremotos não têm previsão de data e hora: nenhum método científico validado faz isso. O que existe é a probabilidade de longo prazo, estimada pela taxa histórica de eventos no raio escolhido (catálogo USGS desde 1973, modelo de Poisson).</p>
   <div class="ctrls"><label>Raio em torno do local<select id="qRad"><option value="300">300 km</option><option value="500" selected>500 km</option><option value="1000">1.000 km</option><option value="2000">2.000 km</option></select></label></div>
   <div class="st" id="stQ"></div>
-  <div class="card"><h4>Probabilidade de pelo menos um sismo no raio</h4><div class="scroll"><table id="tQ"></table></div><p class="note">Fora dos EUA, o catálogo da USGS é completo a partir de M 4,5 aproximadamente. Para sismos menores no Brasil, consulte o Centro de Sismologia da USP (moho.iag.usp.br).</p></div>
+  <p class="resumo" id="qVerdict"></p>
+  <div class="card"><h4>Probabilidade de pelo menos um sismo no raio</h4><div class="scroll"><table id="tQ" class="stack"></table></div><p class="note">Fora dos EUA, o catálogo da USGS é completo a partir de M 4,5 aproximadamente. Para sismos menores no Brasil, consulte o Centro de Sismologia da USP (moho.iag.usp.br).</p></div>
   <div class="grid2">
     <div class="card"><h4>Últimos 12 meses no raio (M ≥ 2,5)</h4><div class="scroll"><table id="tQr"></table></div></div>
-    <div class="card"><h4>Mundo: M ≥ 4,5 nos últimos 7 dias</h4><div class="scroll"><table id="tQg"></table></div></div>
+    <details class="card tech"><summary>Terremotos no mundo nos últimos 7 dias (magnitude 4,5 ou mais)</summary><div class="scroll"><table id="tQg"></table></div></details>
   </div>
 </div></section>
 
 <section id="tab-rios" class="tab band" hidden><div class="wrap">
   <div class="st" id="stF"></div>
-  <p class="lead" id="fLead">Vazão simulada pelo GloFAS (Copernicus) na célula de rio mais próxima, com previsão por ensemble para 60 dias e limiares tirados da própria série histórica disponível (GloFAS na Open-Meteo: desde 1997).</p>
+  <p class="lead" id="fLead">Vazão simulada pelo GloFAS (Copernicus) na célula de rio mais próxima, com previsão por um conjunto de simulações para 60 dias e limiares tirados da própria série histórica disponível (GloFAS na Open-Meteo: desde 1997).</p>
   <div class="kpis" id="fK" style="margin-bottom:16px"></div>
-  <div class="card"><h4>Vazão: últimos 30 dias e previsão</h4><div class="fig h340"><canvas id="cF"></canvas></div><p class="note">Faixa sombreada: mínimo a máximo dos membros do ensemble. Limiares de retorno estimados empiricamente pelas máximas anuais (1997 em diante). Pontos fora de rios de porte médio ou grande dão vazões irrelevantes: clique sobre o rio no mapa.</p></div>
+  <div class="card"><h4>Vazão: últimos 30 dias e previsão</h4><div class="fig h340"><canvas id="cF"></canvas></div><p class="note">Faixa sombreada: da menor à maior simulação. Limiares de retorno estimados empiricamente pelas máximas anuais (1997 em diante). Pontos fora de rios de porte médio ou grande dão vazões irrelevantes: clique sobre o rio no mapa.</p></div>
 </div></section>
 
 <section id="tab-metodo" class="tab band method" hidden><div class="wrap">
@@ -444,21 +465,26 @@ const RG_DEFAULT=[['Manaus',-3.12,-60.02],['Belém',-1.46,-48.49],['Fortaleza',-
 
 /* ---------- mapa ---------- */
 let map,locLayer,qLayer,rgLayer;
-if(window.L){map=L.map('map',{worldCopyJump:true}).setView([-9,-38],5);
+if(window.L){map=L.map('map',{worldCopyJump:true,dragging:!L.Browser.mobile}).setView([-9,-38],5);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
   locLayer=L.layerGroup().addTo(map);qLayer=L.layerGroup().addTo(map);rgLayer=L.layerGroup().addTo(map);
-  map.on('click',e=>{const lat=+e.latlng.lat.toFixed(3),lon=+(((e.latlng.lng+540)%360)-180).toFixed(3);setLocation({name:`Ponto ${nf(lat,2)}, ${nf(lon,2)}`,lat,lon})})}
+  map.on('click',e=>{const lat=+e.latlng.lat.toFixed(3),lon=+(((e.latlng.lng+540)%360)-180).toFixed(3),b=document.createElement('button');b.type='button';b.className='sm';b.textContent='Ver o tempo neste ponto';
+    b.onclick=()=>{map.closePopup();setLocation({name:`Ponto ${nf(lat,2)}, ${nf(lon,2)}`,lat,lon})};L.popup().setLatLng(e.latlng).setContent(b).openOn(map)})}
 else $('#map').innerHTML='<p class="note" style="padding:16px">Mapa indisponível (biblioteca não carregou).</p>';
 
 /* ---------- busca ---------- */
 /* busca: Open-Meteo e, se falhar, Photon (OpenStreetMap) */
-async function geocode(q){try{const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=pt&format=json`,15000);return j.results||[]}
+async function geocode(q){try{const u=c=>`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=pt&format=json${c}`;
+    /* duas buscas em paralelo: só Brasil e mundo; Brasil vem primeiro */
+    const [br,all]=await Promise.allSettled([getJSON(u('&countryCode=BR'),15000),getJSON(u(''),15000)]);if(br.status==='rejected'&&all.status==='rejected')throw all.reason;
+    const seen=new Set();return[...(br.value?.results||[]),...(all.value?.results||[])].filter(x=>!seen.has(x.id)&&seen.add(x.id)).slice(0,8)}
   catch(e){const j=await getJSON(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=10&lat=${S.loc?.lat??-15}&lon=${S.loc?.lon??-50}`,15000),seen=new Set();
-    return(j.features||[]).filter(x=>/place|boundary/.test(x.properties.osm_key)).filter(x=>{const k=x.properties.name+'|'+x.properties.state;return!seen.has(k)&&seen.add(k)}).slice(0,8).map(x=>({name:x.properties.name,latitude:x.geometry.coordinates[1],longitude:x.geometry.coordinates[0],admin1:x.properties.state,country:x.properties.country}))}}
+    return(j.features||[]).filter(x=>/place|boundary/.test(x.properties.osm_key)).filter(x=>{const k=x.properties.name+'|'+x.properties.state;return!seen.has(k)&&seen.add(k)}).slice(0,8).map(x=>({name:x.properties.name,latitude:x.geometry.coordinates[1],longitude:x.geometry.coordinates[0],admin1:x.properties.state,country:x.properties.country,country_code:x.properties.countrycode}))}}
+const placeLabel=x=>/^(BR)$/.test(x.country_code||'')||/^Bra[sz]il$/.test(x.country||'')?`${x.name}${x.admin1?', '+(ufOf(x.admin1)||x.admin1):''}`:`${x.name}${x.admin1?', '+x.admin1:''} · ${x.country||''}`;
 /* busca de cidade reaproveitável (comparação de regiões e clima por ano), sem trocar o local principal */
 function cityPicker(wrap,onPick){const inp=wrap.querySelector('input'),ul=wrap.querySelector('.sugg');let t,r=[];
   const show=async q=>{if(q.length<3){ul.hidden=true;return}
-    try{r=await geocode(q);ul.innerHTML=r.length?r.map((x,i)=>`<li><button type="button" data-i="${i}">${esc(x.name)}${x.admin1?', '+esc(x.admin1):''} · ${esc(x.country||'')}</button></li>`).join(''):'<li class="note" style="padding:8px">Nenhum local encontrado.</li>';ul.hidden=false;
+    try{r=await geocode(q);ul.innerHTML=r.length?r.map((x,i)=>`<li><button type="button" data-i="${i}">${esc(placeLabel(x))}</button></li>`).join(''):'<li class="note" style="padding:8px">Nenhum local encontrado.</li>';ul.hidden=false;
       ul.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=r[+b.dataset.i];ul.hidden=true;inp.value='';inp.focus();onPick({name:x.name,lat:+(+x.latitude).toFixed(3),lon:+(+x.longitude).toFixed(3),admin:x.admin1||''})})}
     catch(e){ul.innerHTML=`<li class="note" style="padding:8px">Busca falhou: ${esc(e.message)}</li>`;ul.hidden=false}};
   inp.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>show(inp.value.trim()),350)});
@@ -469,7 +495,7 @@ function cityPicker(wrap,onPick){const inp=wrap.querySelector('input'),ul=wrap.q
   document.addEventListener('click',e=>{if(!wrap.contains(e.target))ul.hidden=true})}
 let gT;
 async function showSugg(q){const ul=$('#sugg');if(q.length<3){ul.hidden=true;return}
-  try{const r=await geocode(q);ul.innerHTML=r.length?r.map((x,i)=>`<li><button type="button" data-i="${i}">${esc(x.name)}${x.admin1?', '+esc(x.admin1):''} · ${esc(x.country||'')}</button></li>`).join(''):'<li class="note" style="padding:8px">Nenhum local encontrado.</li>';
+  try{const r=await geocode(q);ul.innerHTML=r.length?r.map((x,i)=>`<li><button type="button" data-i="${i}">${esc(placeLabel(x))}</button></li>`).join(''):'<li class="note" style="padding:8px">Nenhum local encontrado.</li>';
     ul.hidden=false;ul.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=r[+b.dataset.i];ul.hidden=true;$('#q').value='';setLocation({name:x.name,lat:x.latitude,lon:x.longitude,admin:[x.admin1,x.country].filter(Boolean).join(', ')})})}
   catch(e){ul.innerHTML=`<li class="note" style="padding:8px">Busca falhou: ${esc(e.message)}</li>`;ul.hidden=false}}
 $('#q').addEventListener('input',e=>{clearTimeout(gT);gT=setTimeout(()=>showSugg(e.target.value.trim()),350)});
@@ -478,7 +504,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('#sf'))$('#sugg').hid
 $('#sf').addEventListener('keydown',e=>{const ul=$('#sugg'),bs=[...ul.querySelectorAll('button')],i=bs.indexOf(document.activeElement);
   if(e.key==='Escape'&&!ul.hidden){ul.hidden=true;$('#q').focus();e.preventDefault()}
   else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!ul.hidden&&bs.length){e.preventDefault();const n=e.key==='ArrowDown'?(i<0?0:Math.min(i+1,bs.length-1)):i-1;n<0?$('#q').focus():bs[n].focus()}});
-$('#geo').onclick=()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>setLocation({name:'Minha localização',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>status('#stAm','Não foi possível obter sua localização.',1))};
+$('#geo').onclick=()=>{const b=$('#geo'),done=()=>{b.disabled=false;b.textContent='Minha localização'};if(!navigator.geolocation){status('#stGeo','Seu navegador não informa a localização. Digite sua cidade.',1);return}
+  b.disabled=true;b.textContent='Localizando...';status('#stGeo','');
+  navigator.geolocation.getCurrentPosition(p=>{done();setLocation({name:'Minha localização',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)})},()=>{done();status('#stGeo','Não foi possível obter sua localização. Verifique a permissão do navegador ou digite sua cidade.',1)},{timeout:15000})};
 $('#alertBadge').addEventListener('click',e=>{e.preventDefault();openTab('amanha');$('#alertas').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('#alertas').focus({preventScroll:true})});
 $('#alertas').tabIndex=-1;
 document.addEventListener('click',e=>{const a=e.target.closest('[data-goalerts]');if(!a)return;e.preventDefault();$('#alertBadge').click()});
@@ -488,13 +516,18 @@ $('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>setLocation(PRES
 /* ---------- abas ---------- */
 /* padrão ARIA de abas: aria-controls, tabpanel, tabindex móvel e setas/Home/End */
 const TABS=[...document.querySelectorAll('#tabs button')];
-TABS.forEach(b=>{const t=b.dataset.tab,p=$('#tab-'+t);b.id='tb-'+t;b.setAttribute('aria-controls',p.id);b.tabIndex=t===S.tab?0:-1;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);p.tabIndex=0;b.onclick=()=>openTab(t)});
+TABS.forEach(b=>{const t=b.dataset.tab,p=$('#tab-'+t);b.id='tb-'+t;b.setAttribute('aria-controls',p.id);b.tabIndex=t===S.tab?0:-1;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);p.tabIndex=0;b.onclick=()=>openTab(t,true)});
+const tabsHint=()=>{const n=$('#tabs');n.classList.toggle('more',n.scrollLeft+n.clientWidth<n.scrollWidth-4)};$('#tabs').addEventListener('scroll',tabsHint,{passive:true});addEventListener('resize',tabsHint);
 $('#tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(document.activeElement);if(i<0)return;
   const n={ArrowRight:(i+1)%TABS.length,ArrowLeft:(i-1+TABS.length)%TABS.length,Home:0,End:TABS.length-1}[e.key];
-  if(n==null)return;e.preventDefault();TABS[n].focus();openTab(TABS[n].dataset.tab)});
+  if(n==null)return;e.preventDefault();TABS[n].focus();openTab(TABS[n].dataset.tab,true)});
 document.querySelectorAll('.st').forEach(e=>e.setAttribute('role','status'));
-function openTab(t){S.tab=t;TABS.forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on){const nv=$('#tabs'),l=b.offsetLeft,r=l+b.offsetWidth;if(l<nv.scrollLeft)nv.scrollLeft=l-16;else if(r>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=r-nv.clientWidth+16}});
-  document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='tab-'+t);
+function openTab(t,user){S.tab=t;TABS.forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on){const nv=$('#tabs'),l=b.offsetLeft,r=l+b.offsetWidth;if(l<nv.scrollLeft)nv.scrollLeft=l-16;else if(r>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=r-nv.clientWidth+16}});
+  document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='tab-'+t);tabsHint();
+  /* trocar de aba pela barra fixa leva ao início do painel, não ao meio dele */
+  /* o painel novo começa curto e cresce quando os dados chegam: sem "scroll anchoring" nele por alguns segundos, senão o Chrome empurra a página para o meio */
+  if(user){const pn=$('#tab-'+t),go=()=>{const y=pn.getBoundingClientRect().top+scrollY-$('#tabs').offsetHeight;if(scrollY>y+1)scrollTo({top:y})};
+    pn.style.overflowAnchor='none';clearTimeout(pn._anc);pn._anc=setTimeout(()=>pn.style.overflowAnchor='',5000);go();requestAnimationFrame(go)}
   if(t==='sismos'&&!S.loaded.q)loadQuakes();if(t==='rios'&&!S.loaded.f)loadFlood();if(t==='enso'&&S.mon)renderEnso();if(t==='regioes')renderRg();if(t==='anos')openHy();
   try{history.replaceState(null,'','#'+t)}catch{}}
 
@@ -509,17 +542,28 @@ function setLocation(loc){S.loc=loc;S.tok++;S.loaded={};S.fc=S.ens=S.ensDay=S.da
   renderKpis();loadForecast();loadClimate();loadAlerts();if(S.tab==='sismos')loadQuakes();if(S.tab==='rios')loadFlood()}
 
 /* ---------- painel de indicadores ---------- */
+/* resumo para o público: como será amanhã, se há alerta e o que fazer */
+const RISK_ACT={calor:'Beba água mesmo sem sede e evite o sol das 10h às 16h.',umidade:'Beba água e umidifique o ambiente.',uv:'Use protetor solar e chapéu.',frio:'Agasalhe-se e proteja crianças e idosos do frio.'};
+function renderResumo(){const el=$('#resumo'),f=S.fc,e=S.ensDay;if(!f?.daily||f.daily.time.length<2){el.textContent='';return}
+  const D=f.daily,dt=new Date(D.time[1]+'T12:00:00'),dl=dt.toLocaleDateString('pt-BR',{weekday:'long'}).replace('-feira','')+` (${dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})})`;
+  const h=healthDay(f,1),tx=isF(e?.txMed)?e.txMed:D.temperature_2m_max[1];
+  const temp=!isF(tx)?'':tx>=35?'muito quente':tx>=30?'quente':tx>=22?'agradável':tx>=15?'fresco':'frio',seco=h.off?.umidade||(isF(h.rh)&&h.rh<=30)?' e seco':'';
+  const pr=e?e.pr1:isF(D.precipitation_probability_max[1])?D.precipitation_probability_max[1]/100:null;
+  const chuva=isF(pr)?(pr<.1?'sem chuva':pr<.3?'pouca chance de chuva':pr<.6?'pode chover':'chuva provável'):isF(D.precipitation_sum[1])?(D.precipitation_sum[1]<1?'sem chuva prevista':`chuva prevista de ${nf(D.precipitation_sum[1],0)} mm`):'';
+  const out=[`<b>Amanhã, ${esc(dl)}:</b> ${esc([temp+seco,isF(tx)?`máxima de ${nf(tx,0)} °C`:'',chuva].filter(Boolean).join(', '))}.`];
+  const G=alertGroups(S.alerts?.list||[]);if(G.length)out.push(`<b>Alerta ${LV_NAME[G[0].nivel].toLowerCase()} de ${esc(G[0].risco.toLowerCase())}</b> até ${esc(fmtDay(G[0].fim))} (${esc([...G[0].srcs].join(' e '))}).`);
+  const k=h.parts[0]?.k;if(k&&RISK_ACT[k])out.push(esc(RISK_ACT[k]));el.innerHTML=out.join(' ')}
 function renderKpis(){const k=[],f=S.fc,e=S.ensDay;
   if(f&&f.current){const c=f.current;k.push(['Agora',nf(c.temperature_2m)+' °C',`${c.cond} · umidade ${nf(c.relative_humidity_2m,0)}%`])}else k.push(['Agora',f||S.fcDone?'–':'…',f?`sem observação atual em ${f.src}`:S.fcDone?'previsão indisponível agora':'carregando previsão']);
-  if(e){k.push(['Chuva amanhã (≥ 1 mm)',pc(e.pr1),`mediana ${nf(e.pMed)} mm · ${e.n} membros`]);k.push(['Máxima amanhã',nf(e.txMed)+' °C',`faixa provável ${nf(e.tx10,0)} a ${nf(e.tx90,0)} °C`])}
+  if(e){k.push(['Chance de chuva amanhã',pc(e.pr1),`quantidade mais provável: ${nf(e.pMed,0)} mm`]);k.push(['Máxima amanhã',nf(e.txMed)+' °C',`faixa provável ${nf(e.tx10,0)} a ${nf(e.tx90,0)} °C`])}
   else if(f?.daily?.time?.length>1){const D=f.daily;k.push(['Amanhã',isF(D.temperature_2m_max[1])?nf(D.temperature_2m_max[1],0)+' °C':'–',`${D.cond[1]}${isF(D.precipitation_sum[1])?' · chuva '+nf(D.precipitation_sum[1])+' mm':''} · ${f.src}`])}
   else k.push(['Amanhã',S.fcDone?'–':'…',S.fcDone?'previsão indisponível agora':'carregando previsão']);
   if(f?.daily?.time?.length>1&&!S.alerts?.list?.length){const h=healthDay(f,1);k.push(['Saúde amanhã',HZ[h.lvl],h.parts[0]?.txt||'sem alerta de calor, frio ou ar seco'])}
   const dr=S.mon&&drought(S.mon);if(dr)k.push(['Chuva dos últimos 3 meses',nf(dr.ratio*100,0)+'% da normal',`${dr.label} · ${dr.lab}`]);
   $('#kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><span class="lab">${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('');
   const v=ONI[ONI_LAST],ph=PHASE[ONI_LAST];
-  $('#oniBadge').innerHTML=`<strong>ONI ${esc(oniLab(ONI_LAST))}: ${sg(v,2)} °C</strong> · ${ph==='N'?'Neutro':esc(phaseName(ph)+' '+strength(v))}<div class="scale" aria-hidden="true"><i style="left:${Math.min(100,Math.max(0,(v+2.5)/5*100))}%"></i></div><small class="note">Escala de −2,5 a +2,5 °C. Fonte: NOAA CPC.</small>`;
-  $('#oniUntil').textContent=oniLab(ONI_LAST)}
+  $('#oniBadge').innerHTML=`<strong>Índice do El Niño (ONI) ${esc(oniLab(ONI_LAST))}: ${sg(v,2)} °C</strong> · ${ph==='N'?'Neutro':esc(phaseName(ph)+' '+strength(v))}<div class="scale" aria-hidden="true"><i style="left:${Math.min(100,Math.max(0,(v+2.5)/5*100))}%"></i></div><small class="note">Escala de −2,5 a +2,5 °C. Fonte: NOAA CPC.</small>`;
+  $('#oniUntil').textContent=oniLab(ONI_LAST);renderResumo()}
 
 /* ---------- previsão ---------- */
 const WMO={0:'Céu limpo',1:'Predomínio de sol',2:'Parcialmente nublado',3:'Nublado',45:'Nevoeiro',48:'Nevoeiro com geada',51:'Garoa fraca',53:'Garoa',55:'Garoa forte',56:'Garoa congelante',57:'Garoa congelante',61:'Chuva fraca',63:'Chuva moderada',65:'Chuva forte',66:'Chuva congelante',67:'Chuva congelante',71:'Neve fraca',73:'Neve',75:'Neve forte',77:'Grãos de neve',80:'Pancadas fracas',81:'Pancadas de chuva',82:'Pancadas fortes',85:'Neve em pancadas',86:'Neve forte',95:'Trovoadas',96:'Trovoadas com granizo',99:'Trovoadas com granizo'};
@@ -649,25 +693,32 @@ async function officialAlerts(loc){if(!inBR(loc))return{list:[],note:'Alertas of
   list.sort((a,b)=>b.nivel-a.nivel||a.ini-b.ini);
   const failed=Object.keys(AL.errs).map(k=>k==='inmet'?'INMET':'APAC');
   return{list,mun,failed,note:!mun&&list.some(x=>x.geral)?'Município não identificado: mostrando todos os avisos da APAC em vigor em Pernambuco, com as regiões citadas.':''}}
+const LV_LABEL=['','Amarelo (perigo potencial)','Laranja (perigo)','Vermelho (grande perigo)'];
+const riskOf=ev=>{const x=fold(ev);return/umidade/.test(x)?'Ar seco':/calor|temperatura alta/.test(x)?'Calor':/declinio|geada|frio/.test(x)?'Frio':/vento|vendaval/.test(x)?'Ventania':/chuva|tempestade|temporal|granizo/.test(x)?'Chuva e tempestade':ev};
+function alertGroups(L){const m=new Map();L.forEach(a=>{const r=riskOf(a.evento),g=m.get(r)||{risco:r,nivel:0,ini:Infinity,fim:0,srcs:new Set(),items:[]};g.nivel=Math.max(g.nivel,a.nivel);g.ini=Math.min(g.ini,a.ini);g.fim=Math.max(g.fim,a.fim);g.srcs.add(a.src);g.items.push(a);m.set(r,g)});
+  return[...m.values()].sort((a,b)=>b.nivel-a.nivel||a.ini-b.ini)}
+const fmtDay=t=>new Date(t).toLocaleDateString('pt-BR',{timeZone:'America/Recife',weekday:'short',day:'2-digit',month:'2-digit'});
 const fmtDT=t=>new Date(t).toLocaleString('pt-BR',{timeZone:'America/Recife',weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function loadAlerts(){const tok=S.tok,loc=S.loc;S.alerts=null;renderAlerts('Consultando alertas oficiais (INMET e APAC)...');
   try{const r=await officialAlerts(loc);if(tok!==S.tok)return;S.alerts=r;renderAlerts();if(S.fc||S.ensDay)renderTomorrow();renderKpis()}
   catch(e){if(tok===S.tok){S.alerts={list:[],failed:['INMET','APAC'],note:''};renderAlerts()}}}
 function renderAlerts(loading){const el=$('#alertas'),hb=$('#alertBadge'),R=S.alerts;
-  if(loading){el.innerHTML=`<h4>Alertas oficiais</h4><p class="note">${esc(loading)}</p>`;hb.hidden=true;return}
+  if(loading){el.className='card alerts';el.innerHTML=`<h4>Alertas oficiais</h4><p class="note">${esc(loading)}</p>`;hb.hidden=true;return}
   if(!R){el.innerHTML='';hb.hidden=true;return}
-  const now=Date.now(),L=R.list,act=L.filter(a=>a.ini<=now),top=L[0]?.nivel||0;
-  const fail=R.failed?.length?`<p class="st err">${esc(R.failed.join(' e '))} fora do ar agora: pode haver alertas que não aparecem aqui. Consulte alertas2.inmet.gov.br${R.failed.includes('APAC')?' e apac.pe.gov.br':''} ou ligue 199 (Defesa Civil).</p>`:'';
-  hb.hidden=!L.length;if(L.length){hb.className=`alertbadge al${top}`;hb.innerHTML=`<b>${L.length} ${L.length>1?'alertas oficiais':'alerta oficial'} ${act.length===L.length?'em vigor':'em vigor ou previstos'}</b>: ${esc([...new Map(L.map(a=>[fold(a.evento)+a.src,a])).values()].slice(0,3).map(a=>`${a.evento} (${a.src}, ${a.sev.toLowerCase()})`).join('; '))}. Ver detalhes.`}
-  const where=R.mun?`${R.mun.nome} (${R.mun.uf}), ${R.mun.meso}`:'este ponto';
+  const now=Date.now(),G=alertGroups(R.list),top=G[0]?.nivel||0,isPE=R.mun?.uf==='PE'||ufOf(S.loc?.admin)==='PE';
+  const allFail=inBR(S.loc)&&R.failed?.includes('INMET')&&(R.failed.includes('APAC')||!isPE),where=R.mun?`${R.mun.nome} (${R.mun.uf})`:'este ponto';
+  hb.hidden=!G.length;if(G.length){hb.className=`alertbadge al${top}`;
+    hb.innerHTML=G.slice(0,2).map(g=>`<b>Alerta ${LV_NAME[g.nivel].toLowerCase()}: ${esc(g.risco.toLowerCase())}</b> até ${esc(fmtDay(g.fim))} (${esc([...g.srcs].join(' e '))})`).join('; ')+(G.length>2?`; e mais ${G.length-2}`:'')+'. <u>Ver o que fazer</u>'}
+  if(allFail){el.className='card alerts alx';el.innerHTML=`<h4>Não foi possível consultar os alertas oficiais agora</h4><p>Confira em alertas2.inmet.gov.br${isPE?' e apac.pe.gov.br':''} ou ligue para a Defesa Civil (199).</p><button type="button" class="ghost retry" id="alRetry">Tentar de novo</button>`;$('#alRetry').onclick=()=>{AL.t=0;loadAlerts()};return}
+  const fail=R.failed?.length?`<p class="st err">${esc(R.failed.join(' e '))} não respondeu agora: pode haver alertas que não aparecem aqui.</p>`:'';
   el.className=`card alerts al${top}`;
-  el.innerHTML=`<h4>Alertas oficiais para ${esc(where)}</h4>${fail}${R.note?`<p class="note">${esc(R.note)}</p>`:''}`+
-    (L.length?L.map(a=>`<article class="alert al${a.nivel}"><header><span class="alv al${a.nivel}">${esc(a.sev)}</span> <b>${esc(a.evento)}</b> <small>${esc(a.src)}${a.num?' · aviso nº '+esc(a.num):''}</small></header>
-      <p class="when">${a.ini>now?'Começa ':'Em vigor desde '}${esc(fmtDT(a.ini))} até ${esc(fmtDT(a.fim))}</p>${a.texto?`<p>${esc(a.texto)}</p>`:''}
-      ${a.riscos.length?`<p><b>Riscos:</b> ${esc(a.riscos.join(' '))}</p>`:''}${a.instr.length?`<details${a===L[0]?' open':''}><summary>O que fazer (orientação oficial)</summary><ul>${a.instr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
-      <a href="${a.link}" target="_blank" rel="noopener">Ver no site ${a.src==='INMET'?'do INMET':'da APAC'}</a></article>`).join('')
+  el.innerHTML=`<h4>Alertas oficiais para ${esc(where)}${R.mun?` <small class="note">${esc(R.mun.meso)}</small>`:''}</h4>${fail}${R.note?`<p class="note">${esc(R.note)}</p>`:''}`+
+    (G.length?G.map(g=>{const ins=[...new Set(g.items.flatMap(a=>a.instr).map(x=>{x=x.trim().replace(/[.;,]+$/,'');return x.charAt(0).toUpperCase()+x.slice(1)+'.'}))];return`<article class="alert al${g.nivel}"><header><span class="alv al${g.nivel}">${LV_LABEL[g.nivel]}</span> <b>${esc(g.risco)}</b> <small>${esc([...g.srcs].join(' e '))}</small></header>
+      <p class="when">${g.ini>now?'Começa ':'Em vigor desde '}${esc(fmtDT(g.ini))} até ${esc(fmtDT(g.fim))}</p>
+      ${ins.length?`<b>O que fazer (orientação oficial)</b><ul>${ins.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+      <details><summary>Texto completo ${g.items.length>1?`dos ${g.items.length} avisos`:'do aviso'}</summary>${g.items.map(a=>`<div class="aviso"><p><b>${esc(a.src)}${a.num?' nº '+esc(a.num):''}: ${esc(a.evento)}</b> (${esc(a.sev)}), de ${esc(fmtDT(a.ini))} até ${esc(fmtDT(a.fim))}</p>${a.texto?`<p>${esc(a.texto)}</p>`:''}${a.riscos.length?`<p><b>Riscos:</b> ${esc(a.riscos.join(' '))}</p>`:''}<a href="${a.link}" target="_blank" rel="noopener">Ver no site ${a.src==='INMET'?'do INMET':'da APAC'}</a></div>`).join('')}</details></article>`}).join('')
     :`<p>Nenhum alerta oficial em vigor para ${esc(where)} ${R.failed?.length?'nas fontes que responderam':'agora'}.</p>`)+
-    (inBR(S.loc)?`<p class="note">Fontes: INMET (Instituto Nacional de Meteorologia), para todo o Brasil${inBR(S.loc)&&(R.mun?.uf==='PE'||ufOf(S.loc.admin)==='PE')?', e APAC (Agência Pernambucana de Águas e Clima)':''}. Em emergência: Defesa Civil 199, Bombeiros 193, SAMU 192.</p>`:'')}
+    (inBR(S.loc)?`<p class="note">Fontes: INMET${isPE?' e APAC':''}. Em emergência: Defesa Civil 199, Bombeiros 193, SAMU 192.</p>`:'')}
 /* quadro "Saúde amanhã": riscos, o que fazer, quem precisa de mais cuidado e sinais de alerta */
 const EFFECTS={calor:['Desidratação','Câimbras de calor','Exaustão pelo calor (tontura, fraqueza, suor intenso, náusea)','Insolação (emergência: pele quente, confusão, desmaio)','Piora de doenças do coração, dos rins e respiratórias'],
   umidade:['Ressecamento da pele, dos lábios e dos olhos','Sangramento nasal','Piora de asma, rinite e bronquite','Mais risco de queimadas e fumaça'],
@@ -675,7 +726,7 @@ const EFFECTS={calor:['Desidratação','Câimbras de calor','Exaustão pelo calo
   frio:['Hipotermia em quem fica exposto','Piora de gripe, pneumonia e outras doenças respiratórias','Mais risco de infarto e AVC em pessoas com doenças do coração']};
 function renderHealth(){const f=S.fc,el=$('#health');if(!f?.daily||f.daily.time.length<2){el.hidden=true;return}el.hidden=false;
   const H=healthDay(f,1),T=healthDay(f,0),dt=new Date(H.d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  const act=new Set(H.parts.map(p=>p.k)),todo=[],who=new Set(),O=H.off||{},nOff=S.alerts?.list?.length||0;
+  const act=new Set(H.parts.map(p=>p.k)),todo=[],who=new Set(),O=H.off||{},GA=alertGroups(S.alerts?.list||[]),nOff=GA.length;
   for(const k in O)todo.push(`${k==='umidade'?'Ar seco':'Calor'}: siga as orientações do alerta oficial ${LV_NAME[O[k].nivel].toLowerCase()} (${O[k].src}), no quadro Alertas oficiais.`);
   if(act.has('calor')&&!O.calor){todo.push('Beba água ao longo do dia, mesmo sem sede, e mais do que o habitual. Quem tem restrição de líquidos por doença do coração ou dos rins deve seguir a orientação do seu médico.','Evite bebidas alcoólicas e muito açucaradas; prefira refeições leves, frutas e verduras.','Evite sol e esforço físico entre 10h e 16h; procure sombra e lugares ventilados.','Use roupas leves e claras, chapéu ou boné.','Nunca deixe crianças, idosos ou animais dentro de carros fechados.');
     ['Idosos','Bebês e crianças pequenas','Gestantes','Pessoas com doenças do coração, dos rins, diabetes ou pressão alta','Trabalhadores ao ar livre e atletas','Pessoas em situação de rua'].forEach(x=>who.add(x))}
@@ -689,14 +740,14 @@ function renderHealth(){const f=S.fc,el=$('#health');if(!f?.daily||f.daily.time.
   const eff=[...act].map(k=>`<li><b>${{calor:'Calor',umidade:'Ar seco',uv:'Sol (UV)',frio:'Frio'}[k]}:</b> ${esc(EFFECTS[k].join('; '))}.</li>`).join('');
   el.className=`card health l${H.lvl}`;
   el.innerHTML=`<h4>Saúde amanhã, ${esc(dt)}${nOff?': o que mais observar':''} <span class="hz hz${H.lvl}">${HZ[H.lvl]}</span></h4>
-    ${nOff?`<p class="offalert">Há ${nOff>1?nOff+' alertas oficiais':'um alerta oficial'} para este local. Eles valem mais que a estimativa desta página: <a href="#alertas" data-goalerts>ver alertas oficiais</a>.</p>`:''}<p class="note" style="margin-top:2px">${H.parts.length?esc(H.parts.map(p=>p.txt).join(' · '))+'.':'Sem alerta de calor, frio ou ar seco.'} Hoje: ${T.parts.length?esc(T.parts.map(p=>p.txt).join(' · ')):'sem alerta'}.</p>
+    ${nOff?`<p class="offalert">Há alerta oficial de ${esc(GA.map(g=>g.risco.toLowerCase()).join(' e de '))} para este local. Ele vale mais que a estimativa desta página: <a href="#alertas" data-goalerts>ver alertas oficiais</a>.</p>`:''}
     <div class="hgrid">${box('Sensação térmica máxima',isF(H.hs)?nf(H.hs,0)+' °C':'–',O.calor?`Alerta oficial ${LV_NAME[O.calor.nivel].toLowerCase()} (${O.calor.src})`:H.heat?`${H.heat[2]}: ${H.heat[3]}`:'sem risco de calor pela escala da NOAA')}
       ${box('Índice UV máximo',isF(H.uv)?nf(H.uv,0):'–',H.uvc?H.uvc[2]+' (escala da OMS)':'indisponível nesta fonte')}
       ${box('Umidade mínima',isF(H.rh)?nf(H.rh,0)+'%':'–',O.umidade?`Alerta oficial ${LV_NAME[O.umidade.nivel].toLowerCase()} (${O.umidade.src})`:H.hum?`${H.hum[2]} (níveis do INMET e da Defesa Civil)`:isF(H.rh)?'adequada':'indisponível nesta fonte')}
       ${box('Temperatura mínima',isF(H.tn)?nf(H.tn,0)+' °C':'–',H.cold?H.cold[2]:'sem risco de frio')}</div>
-    <div class="hcols">${eff?`<div><b>Riscos para a saúde</b><ul>${eff}</ul></div>`:''}<div><b>O que fazer</b><ul>${todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-      ${who.size?`<div><b>Quem precisa de mais cuidado</b><ul>${[...who].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>
+    <div><b>O que fazer</b><ul>${todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${act.has('calor')||act.has('frio')?`<div class="sos"><b>Sinais de alerta:</b> ${act.has('calor')?'tontura, dor de cabeça forte, náusea ou vômito, câimbras, pele quente e seca, confusão ou desmaio. Leve a pessoa para a sombra, molhe a pele, ofereça água se ela estiver consciente e':'tremores intensos, fala enrolada, sonolência ou confusão. Aqueça a pessoa aos poucos com cobertores e'} ligue para o <b>SAMU (192)</b>. Bombeiros: 193. Defesa Civil: 199.</div>`:''}
+    ${eff?`<details><summary>Riscos para a saúde</summary><ul>${eff}</ul></details>`:''}${who.size?`<details><summary>Quem precisa de mais cuidado</summary><ul>${[...who].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
     <p class="note">Orientação geral para a população, calculada (quando não há alerta oficial para o risco) com o índice de calor da NOAA (temperatura e umidade), o índice UV da OMS, os níveis de umidade do INMET e da Defesa Civil e a temperatura mínima. Previsão de ${esc(f.src)}. Não substitui atendimento médico nem os alertas oficiais.</p>`}
 const ENS_MODELS=['ecmwf_ifs025','gfs025','icon_seamless'];
 const MODEL_NAME={ecmwf_ifs025:'ECMWF IFS',gfs025:'NOAA GFS',icon_seamless:'DWD ICON'};
@@ -724,56 +775,61 @@ async function loadForecast(){const tok=S.tok,loc=S.loc;status('#stAm','Consulta
   const tomorrow=S.fc?.daily?.time?.[1]||(S.ens?.hourly?.time?.find(t=>t.slice(0,10)>S.ens.hourly.time[0].slice(0,10))||'').slice(0,10);
   S.tomorrow=tomorrow;S.ensDay=S.ens&&tomorrow?ensembleDay(S.ens,tomorrow):null;
   const hr=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});let msg,err=0;
-  if(!S.fc&&!S.ens){msg=`Nenhuma fonte de previsão respondeu agora (${f.reason.message}). Tente de novo em alguns minutos.`;err=1}
-  else{const parts=[];if(S.fc)parts.push(S.fc.failed.length?`previsão de ${S.fc.src}, fonte reserva (${S.fc.failed.map(x=>x.split(':')[0]).join(' e ')} fora do ar)`:`previsão de ${S.fc.src}`);
-    else parts.push('previsão diária indisponível');parts.push(S.ens?'probabilidades do ensemble da Open-Meteo':'probabilidades indisponíveis ('+e.reason.message+')');msg=`Atualizado às ${hr}: ${parts.join('; ')}.`}
-  status('#stAm',msg,err,err||!S.ens||S.fc?.failed?.length?loadForecast:null);renderTomorrow();renderKpis()}
+  if(!S.fc&&!S.ens){msg='Não conseguimos carregar a previsão agora. Confira sua internet e toque em Tentar de novo.';err=1}
+  else msg=`Atualizado às ${hr}. Fonte: ${S.fc?S.fc.src+(S.fc.failed.length?` (reserva, porque ${S.fc.failed.map(x=>x.split(':')[0]).join(' e ')} não ${S.fc.failed.length>1?'responderam':'respondeu'})`:''):'Open-Meteo'}.${S.ens?'':' As chances por simulação estão indisponíveis agora.'}${S.fc?'':' A previsão dos próximos dias está indisponível agora.'}`;
+  status('#stAm',msg,err,err||!S.ens||S.fc?.failed?.length?loadForecast:null);
+  if(err||!S.ens){const dd=document.createElement('details');dd.innerHTML=`<summary>Detalhes técnicos</summary>${esc([f.status==='rejected'?f.reason.message:'',e.status==='rejected'?'simulações: '+e.reason.message:''].filter(Boolean).join('; '))}`;if(dd.textContent.length>20)$('#stAm').append(dd)}renderTomorrow();renderKpis()}
 const lvl=p=>!isF(p)?0:p>=.6?3:p>=.3?2:p>=.1?1:0;
 const LVL=['baixo','atenção','alto','muito alto'];
-function renderTomorrow(){const e=S.ensDay,f=S.fc,d=S.tomorrow;S.tx=txClim();
-  if(d){const dt=new Date(d+'T12:00:00');$('#amTitle').textContent=(e?'Previsão probabilística para amanhã, ':'Previsão para amanhã, ')+dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}
+function renderTomorrow(){const e=S.ensDay,f=S.fc,d=S.tomorrow;S.tx=txClim();if(!f?.hourly)$('#card72').hidden=true;
+  if(d){const dt=new Date(d+'T12:00:00');$('#amLead').hidden=!e;$('#techDetails').hidden=!e;$('#amTitle').textContent=(e?'Chances para amanhã, ':'Previsão para amanhã, ')+dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}
   /* calor: só usa o limiar fixo de 35 °C se o P95 da época falhar; enquanto carrega, não mostra risco (evita alarme falso) */
   if(e){const heatTh=S.tx?.p95,heatWait=!isF(heatTh)&&!S.txFail,heatP=isF(heatTh)?prob(e.TX,x=>x>=heatTh):heatWait?null:prob(e.TX,x=>x>=35);
-    const R=[['Chuva (≥ 1 mm)',e.pr1,`mediana ${nf(e.pMed)} mm`,0],['Chuva forte (≥ 30 mm)',e.pr30,`em 10% dos membros passa de ${nf(e.p90,0)} mm`,1],['Chuva extrema (≥ 50 mm)',e.pr50,'limiar de alagamentos e deslizamentos',1],
-      ['Tempestade',e.storm,'CAPE ≥ 1.500 J/kg com chuva ≥ 5 mm',1],['Ventania (rajada ≥ 60 km/h)',e.g60,isF(e.gMed)?`rajada mediana ${nf(e.gMed,0)} km/h`:'sem dado de rajada',1],
-      ['Calor extremo',heatP,isF(heatTh)?`máxima ≥ ${nf(heatTh)} °C (percentil 95 da época)`:heatWait?'calculando o percentil 95 da época...':'máxima ≥ 35 °C (percentil da época indisponível)',heatWait?0:1]];
-    $('#risks').innerHTML=R.map(([t,p,s,risky])=>{const L=risky?lvl(p):0;return`<div class="rk lv${L}"><span>${esc(t)}</span><b>${pc(p)}</b><span>${esc(s)}</span><br>${risky?`<em>risco ${LVL[L]}</em>`:''}</div>`}).join('');
+    const R=[['Chuva (1 mm ou mais)',e.pr1,`quantidade mais provável: ${nf(e.pMed,0)} mm`,0,1],['Chuva forte (30 mm ou mais)',e.pr30,`no pior cenário, até ${nf(e.p90,0)} mm`,1],['Chuva extrema (50 mm ou mais)',e.pr50,'pode causar alagamentos e deslizamentos',1],
+      ['Tempestade',e.storm,'trovoada forte com chuva',1],['Ventania (rajadas de 60 km/h ou mais)',e.g60,isF(e.gMed)?`rajada mais provável: ${nf(e.gMed,0)} km/h`:'sem dado de rajada',1],
+      ['Calor fora do normal para a época',heatP,isF(heatTh)?`máxima acima de ${nf(heatTh,0)} °C, que só 1 em cada 20 dias desta época atinge`:heatWait?'calculando o normal da época...':'máxima de 35 °C ou mais (normal da época indisponível)',0,1]];
+    /* riscos com menos de 5% das simulações viram uma linha só */
+    const show=R.filter(r=>r[4]||!isF(r[1])||r[1]>=.05),low=R.filter(r=>!show.includes(r));
+    $('#risks').innerHTML=show.map(([t,p,s,risky])=>{const L=risky?lvl(p):0;return`<div class="rk lv${L}"><span>${esc(t)}</span><b>${pc(p)}</b><span>${esc(s)}</span>${risky?`<br><em>risco ${LVL[L]}</em>`:''}</div>`}).join('');
+    $('#riskLow').hidden=!low.length;$('#riskLow').textContent=low.length?`Sem risco relevante amanhã (menos de 5% das simulações): ${low.map(r=>r[0].split(' (')[0].toLowerCase()).join(', ')}.`:'';
     const bins=[[0,1,'< 1'],[1,5,'1–5'],[5,10,'5–10'],[10,20,'10–20'],[20,30,'20–30'],[30,50,'30–50'],[50,80,'50–80'],[80,1e9,'≥ 80']];
     const P=e.M.map(m=>m.p).filter(isF);
-    mk('cHist',{type:'bar',data:{labels:bins.map(b=>b[2]+' mm'),datasets:[{label:'% dos membros',data:bins.map(b=>P.filter(x=>x>=b[0]&&x<b[1]).length/P.length*100),backgroundColor:bins.map((b,i)=>i<1?'#8d97c4':i<4?COL.wet:i<6?'#f7e463':COL.EN),borderRadius:4}]},
-      options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>nf(c.raw,0)+'% dos membros'}}},scales:{y:{title:{display:true,text:'% dos membros'}}}}});
-    $('#histNote').textContent=`${e.n} membros válidos. Mínimo ${nf(quant(P,0))} mm, máximo ${nf(quant(P,1))} mm.`;
+    mk('cHist',{type:'bar',data:{labels:bins.map(b=>b[2]+' mm'),datasets:[{label:'% das simulações',data:bins.map(b=>P.filter(x=>x>=b[0]&&x<b[1]).length/P.length*100),backgroundColor:bins.map((b,i)=>i<1?'#8d97c4':i<4?COL.wet:i<6?'#f7e463':COL.EN),borderRadius:4}]},
+      options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>nf(c.raw,0)+'% das simulações'}}},scales:{y:{title:{display:true,text:'% das simulações'}}}}});
+    $('#histNote').textContent=`${e.n} simulações. A menor prevê ${nf(quant(P,0))} mm e a maior ${nf(quant(P,1))} mm.`;
     const byM=ENS_MODELS.map(m=>{const g=e.M.filter(x=>x.model===m);const p=g.map(x=>x.p),t=g.map(x=>x.tx);return{m,n:p.filter(isF).length,pr:prob(p,x=>x>=1),pm:quant(p,.5),tx:quant(t,.5)}}).filter(r=>r.n);
-    $('#tModels').innerHTML='<thead><tr><th>Modelo</th><th class="n">Membros</th><th class="n">Chance de chuva</th><th class="n">Chuva mediana</th><th class="n">Máxima mediana</th></tr></thead><tbody>'+byM.map(r=>`<tr><td>${esc(MODEL_NAME[r.m])}</td><td class="n">${r.n}</td><td class="n">${pc(r.pr)}</td><td class="n">${nf(r.pm)} mm</td><td class="n">${nf(r.tx)} °C</td></tr>`).join('')+'</tbody>'}
-  else if(f?.daily?.time?.length>1){const D=f.daily,i=1;S.charts.cHist?.destroy();delete S.charts.cHist;$('#histNote').textContent='Ensemble indisponível no momento.';$('#tModels').innerHTML='';
-    $('#risks').innerHTML=`<p class="note" style="grid-column:1/-1">Probabilidades por ensemble indisponíveis no momento. Abaixo, a previsão de ${esc(f.src)} para amanhã.</p>`+
+    $('#tModels').innerHTML='<thead><tr><th>Centro de previsão</th><th class="n">Simulações</th><th class="n">Chance de chuva</th><th class="n">Chuva mais provável</th><th class="n">Máxima mais provável</th></tr></thead><tbody>'+byM.map(r=>`<tr><td>${esc(MODEL_NAME[r.m])}</td><td class="n">${r.n}</td><td class="n">${pc(r.pr)}</td><td class="n">${nf(r.pm)} mm</td><td class="n">${nf(r.tx)} °C</td></tr>`).join('')+'</tbody>';stackLabels($('#tModels'))}
+  else if(f?.daily?.time?.length>1){const D=f.daily,i=1;S.charts.cHist?.destroy();delete S.charts.cHist;$('#histNote').textContent='';$('#tModels').innerHTML='';$('#riskLow').hidden=true;
+    $('#risks').innerHTML=`<p class="note" style="grid-column:1/-1">As chances por simulação estão indisponíveis agora. Abaixo, a previsão de ${esc(f.src)} para amanhã.</p>`+
       [['Condição',D.cond[i],''],['Máxima',isF(D.temperature_2m_max[i])?nf(D.temperature_2m_max[i],0)+' °C':'–',isF(D.temperature_2m_min[i])?`mínima ${nf(D.temperature_2m_min[i],0)} °C`:''],
        ['Chuva prevista',isF(D.precipitation_sum[i])?nf(D.precipitation_sum[i])+' mm':'–',isF(D.precipitation_probability_max[i])?`chance ${D.precipitation_probability_max[i]}%`:''],
        ['Rajada máxima',isF(D.wind_gusts_10m_max[i])?nf(D.wind_gusts_10m_max[i],0)+' km/h':'–','']].map(([t,v,x])=>`<div class="rk lv0"><span>${esc(t)}</span><b>${esc(v)}</b><span>${esc(x)}</span></div>`).join('')}
   else $('#risks').innerHTML='<p class="note">Previsão indisponível no momento.</p>';
-  if(f&&f.daily){const D=f.daily,opt=(v,u,d=0)=>isF(v)?nf(v,d)+u:'–';$('#t7').innerHTML='<thead><tr><th>Dia</th><th>Condição</th><th class="n">Mín/Máx</th><th class="n">Chuva</th><th class="n">Chance</th><th class="n">Rajada</th><th class="n">UV</th><th>Saúde</th></tr></thead><tbody>'+
-      D.time.slice(1,8).map((t,j)=>{const i=j+1,dt=new Date(t+'T12:00:00'),h=healthDay(f,i);return`<tr><td>${esc(dt.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}))}</td><td>${esc(D.cond[i])}</td><td class="n">${opt(D.temperature_2m_min[i],'')} / ${opt(D.temperature_2m_max[i],' °C')}</td><td class="n">${opt(D.precipitation_sum[i],' mm',1)}</td><td class="n">${isF(D.precipitation_probability_max[i])?D.precipitation_probability_max[i]+'%':'–'}</td><td class="n">${opt(D.wind_gusts_10m_max[i],' km/h')}</td><td class="n">${opt(D.uv_index_max[i],'')}</td><td class="hcell"><span class="hz hz${h.lvl}">${HZ[h.lvl]}</span>${h.parts.length?`<small>${esc(h.parts.map(p=>p.txt).join('; '))}</small>`:''}</td></tr>`}).join('')+'</tbody>';
-    if(!f.hourly){S.charts.c72?.destroy();delete S.charts.c72;$('#n72').textContent=`A fonte em uso agora (${f.src}) não tem previsão hora a hora.`}else{$('#n72').textContent=f.src==='Open-Meteo'?'':`Fonte: ${f.src}.`;
+  if(f&&f.daily){const D=f.daily,opt=(v,u,d=0)=>isF(v)?nf(v,d)+u:'–';$('#t7').innerHTML='<thead><tr><th>Dia</th><th>Saúde</th><th>Condição</th><th class="n">Mín/Máx</th><th class="n">Chuva (chance)</th><th class="n">Rajada</th><th class="n">UV</th></tr></thead><tbody>'+
+      D.time.slice(1,8).map((t,j)=>{const i=j+1,dt=new Date(t+'T12:00:00'),h=healthDay(f,i),pp=D.precipitation_probability_max[i];return`<tr><td><b>${esc(dt.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}))}</b></td><td class="hcell"><span class="hz hz${h.lvl}">${HZ[h.lvl]}</span>${h.parts.length?`<small>${esc(h.parts.map(p=>p.txt).join('; '))}</small>`:''}</td><td>${esc(D.cond[i])}</td><td class="n">${opt(D.temperature_2m_min[i],'')} / ${opt(D.temperature_2m_max[i],' °C')}</td><td class="n">${opt(D.precipitation_sum[i],' mm',1)}${isF(pp)?` (${pp}%)`:''}</td><td class="n">${opt(D.wind_gusts_10m_max[i],' km/h')}</td><td class="n">${opt(D.uv_index_max[i],'')}</td></tr>`}).join('')+'</tbody>';stackLabels($('#t7'));
+    $('#card72').hidden=!f.hourly;if(!f.hourly){S.charts.c72?.destroy();delete S.charts.c72}else{$('#n72').textContent=f.src==='Open-Meteo'?'':`Fonte: ${f.src}.`;
     const H=f.hourly,now=Date.now();let s=H.time.findIndex(t=>new Date(t).getTime()>=now-36e5);if(s<0)s=0;const sl=a=>a.slice(s,s+72);
-    mk('c72',{data:{labels:sl(H.time).map(t=>{const d=new Date(t);return d.getHours()===0?d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit'}):d.getHours()+'h'}),datasets:[
+    const T72=sl(H.time),lab72=(i,full)=>{const d=new Date(T72[i]);return(full||d.getHours()===0||i===0?d.toLocaleDateString('pt-BR',{weekday:'short'})+' ':'')+d.getHours()+'h'};
+    mk('c72',{data:{labels:T72,datasets:[
       {type:'bar',label:'Chuva (mm/h)',data:sl(H.precipitation),backgroundColor:COL.wet,yAxisID:'y1',order:2},
       {type:'line',label:'Temperatura (°C)',data:sl(H.temperature_2m),borderColor:'#f7e463',pointRadius:0,borderWidth:2,yAxisID:'y',order:1},
       ...(H.precipitation_probability.some(isF)?[{type:'line',label:'Chance de chuva (%)',data:sl(H.precipitation_probability),borderColor:'#8d97c4',borderDash:[4,4],pointRadius:0,borderWidth:1.5,yAxisID:'y2',order:0}]:[])]},
-      options:{interaction:{mode:'index',intersect:false},scales:{x:{ticks:{maxTicksLimit:12,autoSkip:true}},y:{position:'left',title:{display:true,text:'°C'}},y1:{position:'right',beginAtZero:true,title:{display:true,text:'mm/h'},grid:{display:false}},y2:{display:false,min:0,max:100}}}})}}
+      options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{title:it=>lab72(it[0].dataIndex,true)}}},scales:{x:{ticks:{autoSkip:false,maxRotation:0,callback:(v,i)=>i%6?null:lab72(i)}},y:{position:'left',title:{display:true,text:'°C'}},y1:{position:'right',beginAtZero:true,suggestedMax:5,title:{display:true,text:'mm/h'},grid:{display:false}},y2:{display:false,min:0,max:100}}}})}}
   renderHealth();renderTomClim()}
 function renderTomClim(){const D=S.daily,d=S.tomorrow,e=S.ensDay;if(!D||!d)return;
   const doy=s=>{const y=+s.slice(0,4),m=+s.slice(5,7)-1,dd=+s.slice(8,10);return(Date.UTC(y,m,dd)-Date.UTC(y,0,1))/864e5};const t0=doy(d);
   const P=[];D.time.forEach((t,i)=>{const y=+t.slice(0,4);if(y<1991||y>2020)return;const x=Math.abs(doy(t)-t0);if(Math.min(x,365-x)<=7)P.push(D.p[i])});
-  const pr1=prob(P,x=>x>=1),wet=P.filter(x=>x>=1),p95=quant(P,.95),p99=quant(P,.99);
-  let h=`<div class="scroll"><table><thead><tr><th>Indicador</th><th class="n">Normal da época</th><th class="n">Amanhã (ensemble)</th></tr></thead><tbody>
-  <tr><td>Chance de chuva ≥ 1 mm</td><td class="n">${pc(pr1)}</td><td class="n">${pc(e?.pr1)}</td></tr>
-  <tr><td>Chuva típica em dia chuvoso</td><td class="n">${nf(quant(wet,.5))} mm</td><td class="n">${nf(e?.pMed)} mm</td></tr>
-  <tr><td>Dia muito chuvoso (percentil 95)</td><td class="n">${nf(p95)} mm</td><td class="n">${e?pc(prob(e.M.map(m=>m.p),x=>x>=p95)):'–'}</td></tr>
-  <tr><td>Dia extremo (percentil 99)</td><td class="n">${nf(p99)} mm</td><td class="n">${e?pc(prob(e.M.map(m=>m.p),x=>x>=p99)):'–'}</td></tr>`;
-  if(S.tx)h+=`<tr><td>Temperatura máxima típica</td><td class="n">${nf(S.tx.med)} °C</td><td class="n">${nf(e?.txMed)} °C</td></tr><tr><td>Máxima muito alta (percentil 95)</td><td class="n">${nf(S.tx.p95)} °C</td><td class="n">${e?pc(prob(e.TX,x=>x>=S.tx.p95)):'–'}</td></tr>`;
-  h+='</tbody></table></div>';
-  if(e&&isF(pr1)){const r=e.pr1/Math.max(pr1,.01);h+=`<p class="note">Janela de ±7 dias em torno de ${esc(d.slice(8,10)+'/'+d.slice(5,7))}, anos 1991 a 2020 (${D.src==='ERA5'?'ERA5':'NASA POWER'}, ${P.length} dias). A chance de chuva amanhã está ${r>1.3?'acima':r<.7?'abaixo':'próxima'} da frequência normal desta época.</p>`}
-  $('#climTom').innerHTML=h}
+  const pr1=prob(P,x=>x>=1),wet=P.filter(x=>x>=1),w90=quant(wet,.9),M=e?e.M.map(m=>m.p).filter(isF):[],Mw=M.filter(x=>x>=1),src=D.src==='ERA5'?'ERA5':'NASA POWER';
+  const per10=isF(pr1)?(pr1<.05?'menos de 1':String(Math.round(pr1*10))):'–';
+  let h=`<p>Nesta época, em ${esc(S.loc.name)}, chove (1 mm ou mais) em ${per10} de cada 10 dias${e?`; amanhã a chance é de ${pc(e.pr1)}`:''}.</p>`;
+  if(S.tx&&e){const dlt=e.txMed-S.tx.med;h+=`<p>A máxima típica desta época é ${nf(S.tx.med,0)} °C; amanhã deve ficar em ${nf(e.txMed,0)} °C (${dlt>1.5?'mais quente que o normal':dlt<-1.5?'mais fresco que o normal':'dentro do normal'}).</p>`}
+  h+=`<div class="scroll"><table class="stack"><thead><tr><th>Indicador</th><th class="n">Normal da época</th><th class="n">Amanhã</th></tr></thead><tbody>
+  <tr><td>Chance de chover (1 mm ou mais)</td><td class="n">${pc(pr1)}</td><td class="n">${pc(e?.pr1)}</td></tr>
+  <tr><td>Chuva num dia chuvoso típico</td><td class="n">${nf(quant(wet,.5))} mm</td><td class="n">${Mw.length?nf(quant(Mw,.5))+' mm':'sem chuva'}</td></tr>
+  <tr><td>Chance de chuva forte para a época (mais de ${nf(w90)} mm, que só 1 em cada 10 dias chuvosos passa)</td><td class="n">${pc(isF(pr1)?pr1*.1:null)}</td><td class="n">${e?pc(prob(M,x=>x>w90)):'–'}</td></tr>`;
+  if(S.tx)h+=`<tr><td>Temperatura máxima típica</td><td class="n">${nf(S.tx.med)} °C</td><td class="n">${e?nf(e.txMed)+' °C':'–'}</td></tr><tr><td>Chance de máxima acima de ${nf(S.tx.p95)} °C (só 1 em cada 20 dias desta época passa)</td><td class="n">5%</td><td class="n">${e?pc(prob(e.TX,x=>x>=S.tx.p95)):'–'}</td></tr>`;
+  h+=`</tbody></table></div><p class="note">Normal: 15 dias em torno de ${esc(d.slice(8,10)+'/'+d.slice(5,7))}, de 1991 a 2020 (${src}, ${P.length} dias).</p>`;
+  $('#climTom').innerHTML=h;stackLabels($('#climTom table'))}
 
 /* ---------- série histórica (ERA5) ---------- */
 function monthly(D){const acc={};D.time.forEach((ds,i)=>{const k=(+ds.slice(0,4))*12+(+ds.slice(5,7))-1;const a=acc[k]||(acc[k]={p:0,pn:0,t:0,tn:0});if(isF(D.p[i])){a.p+=D.p[i];a.pn++}if(D.t&&isF(D.t[i])){a.t+=D.t[i];a.tn++}});
@@ -821,8 +877,7 @@ function renderEnso(){const mon=S.mon;if(!mon)return;const kind=$('#selVar').val
   /* situação atual */
   const dr=drought(mon),tA=anom(mon,'T',false).A,lastT=Object.keys(tA).map(Number).sort((a,b)=>a-b).slice(-3);
   const v=ONI[ONI_LAST],ph=PHASE[ONI_LAST];
-  $('#nowClim').innerHTML=[[`ONI ${oniLab(ONI_LAST)}`,sg(v,2)+' °C',ph==='N'?'Neutro':phaseName(ph)+' '+strength(v)],
-    dr?['Chuva dos últimos 3 meses',nf(dr.ratio*100,0)+'% da normal',`${dr.lab}: ${nf(dr.cur,0)} mm, percentil ${Math.round(dr.pct*100)} (${dr.label})`]:null,
+  $('#nowClim').innerHTML=[dr?['Chuva dos últimos 3 meses',nf(dr.ratio*100,0)+'% da normal',`${dr.lab}: ${nf(dr.cur,0)} mm, percentil ${Math.round(dr.pct*100)} (${dr.label})`]:null,
     lastT.length?['Temperatura dos últimos 3 meses',sg(mean(lastT.map(k=>tA[k].a)))+' °C','em relação à normal 1991 a 2020']:null].filter(Boolean)
     .map(([a,b,c])=>`<div class="kpi"><span class="lab">${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('');
   /* ONI */
@@ -833,11 +888,12 @@ function renderEnso(){const mon=S.mon;if(!mon)return;const kind=$('#selVar').val
   const y0d=Math.floor(Math.min(...Object.keys(mon.P).map(Number))/12),an=analogYears(type,th).filter(a=>a.y>=y0d),last=Math.floor(ONI_LAST/12),Y0=(ONI_LAST%12)>=5?last:last-1,offs=[...Array(12).keys()],lab=offs.map(o=>MES[(8+o)%12]);
   const tName=type==='EN'?'El Niño':'La Niña';
   $('#hAn').textContent=`O que aconteceu em ${loc} nos ${tName}s com pico ${type==='EN'?'≥ +':'≤ −'}${nf(th,1)} °C`;
-  if(!an.length){$('#anIntro').textContent=`Nenhum evento com essa intensidade desde ${y0d}. Reduza a intensidade mínima.`;S.charts.cAn?.destroy();$('#tAn').innerHTML=''}
+  if(!an.length){$('#ensoResumo').hidden=true;$('#anIntro').textContent=`Nenhum evento com essa intensidade desde ${y0d}. Reduza a intensidade mínima.`;S.charts.cAn?.destroy();$('#tAn').innerHTML=''}
   else{const sv=(y,m,season)=>{const k=y*12+m;return aval(season?seasA[k]:monA[k],kind)};
     const stm=[[9,'set–nov',0],[0,'dez–fev',1],[3,'mar–mai',1],[6,'jun–ago',1]].map(([m,l,dy])=>{const vals=an.map(a=>sv(a.y+dy,m,true)).filter(isF);if(!vals.length)return'';
-      const below=vals.filter(x=>x<0).length;return`${l}: ${kind==='P'?'abaixo do normal':'mais fria que o normal'} em ${below} de ${vals.length} (mediana ${sg(quant(vals,.5),kind==='P'?0:1)}${unit})`}).filter(Boolean);
+      const below=vals.filter(x=>x<0).length;return`${l}: ${kind==='P'?'chuva abaixo do normal':'temperatura abaixo do normal'} em ${below} de ${vals.length} anos (variação típica ${sg(quant(vals,.5),kind==='P'?0:1)}${unit})`}).filter(Boolean);
     const curState=PHASE[ONI_LAST]===type&&Math.abs(ONI[ONI_LAST])>=th?`O evento atual (${Y0}–${String(Y0+1).slice(2)}) tem essa intensidade, então esses anos são bons análogos para os próximos meses.`:`O evento atual não se enquadra nesse filtro: use como referência do que um ${tName} dessa intensidade costuma causar.`;
+    $('#ensoResumo').hidden=false;$('#ensoResumo').innerHTML=`<h4>O que costuma acontecer em ${esc(loc)} ${type==='EN'?'com El Niño':'com La Niña'}${th>=1.5?' forte':th>=1?' moderado ou forte':''}</h4><p class="note">${an.length} eventos desde ${an[0].y}. ${esc(curState)}</p><ul>${stm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note">É tendência estatística, não previsão do tempo.</p>`;
     $('#anIntro').textContent=`${an.length} eventos: ${an.map(a=>a.y+'–'+String(a.y+1).slice(2)).join(', ')}. ${curState} Resumo da ${vName} por estação: ${stm.join('; ')}.`;
     const series=an.map(a=>offs.map(o=>aval(monA[a.y*12+8+o],kind))),med=offs.map(o=>quant(series.map(s=>s[o]),.5)),cur=offs.map(o=>aval(monA[Y0*12+8+o],kind));
     mk('cAn',{type:'line',data:{labels:lab,datasets:[
@@ -1031,8 +1087,11 @@ async function loadQuakes(){if(!S.loc)return;const tok=S.tok,{lat,lon}=S.loc,rad
       getJSON(`${B}query?format=geojson&latitude=${lat}&longitude=${lon}&maxradiuskm=${rad}&starttime=${iso(new Date(Date.now()-365*864e5))}&minmagnitude=2.5&orderby=time&limit=200`),
       getJSON('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson')]);
     if(tok!==S.tok)return;const P=(l,t)=>1-Math.exp(-l*t);
+    const p10=P(counts[2]/yrs,10),qlv=p10<.05?'muito baixo':p10<.2?'baixo':p10<.5?'moderado':'alto';
+    $('#qVerdict').innerHTML=`<b>Risco de terremoto forte (magnitude 6 ou mais) num raio de ${rad.toLocaleString('pt-BR')} km: ${qlv}.</b> Desde 1973 houve ${counts[0].toLocaleString('pt-BR')} ${counts[0]===1?'tremor':'tremores'} de magnitude 4,5 ou mais e ${counts[2].toLocaleString('pt-BR')} de magnitude 6 ou mais nessa área. Não há como prever dia e hora de um terremoto.`;
     $('#tQ').innerHTML=`<thead><tr><th>Magnitude</th><th class="n">Eventos desde 1973</th><th class="n">Por ano</th><th class="n">Próximas 24 h</th><th class="n">Próximos 30 dias</th><th class="n">Próximo ano</th><th class="n">Próximos 10 anos</th></tr></thead><tbody>`+
       mags.map((m,i)=>{const l=counts[i]/yrs,f=p=>p<.001&&p>0?'< 0,1%':nf(p*100,p<.1?1:0)+'%';return`<tr><td>M ≥ ${nf(m,1)}</td><td class="n">${counts[i].toLocaleString('pt-BR')}</td><td class="n">${nf(l,2)}</td><td class="n">${f(P(l,1/365.25))}</td><td class="n">${f(P(l,30/365.25))}</td><td class="n">${f(P(l,1))}</td><td class="n">${f(P(l,10))}</td></tr>`}).join('')+'</tbody>';
+    stackLabels($('#tQ'));
     const row=f=>{const p=f.properties,c=f.geometry.coordinates;return`<tr><td>${esc(new Date(p.time).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}))}</td><td class="n"><b>${nf(p.mag,1)}</b></td><td>${esc(p.place||'')}</td><td class="n">${nf(c[2],0)} km</td></tr>`};
     const hd='<thead><tr><th>Data</th><th class="n">Mag.</th><th>Local</th><th class="n">Prof.</th></tr></thead>';
     $('#tQr').innerHTML=rec.features.length?hd+'<tbody>'+rec.features.slice(0,25).map(row).join('')+'</tbody>':'<tbody><tr><td>Nenhum sismo M ≥ 2,5 registrado no raio em 12 meses.</td></tr></tbody>';
@@ -1063,16 +1122,16 @@ async function loadFlood(){if(!S.loc)return;const tok=S.tok;S.loaded.f=true;stat
     let rec=-1,recD='';H.time.forEach((t,i)=>{if(isF(Q[i])&&Q[i]>rec){rec=Q[i];recD=t}});
     const F=fc.daily,today=iso(new Date()),fi=F.time.map((t,i)=>t>=today?i:-1).filter(i=>i>=0);
     const fmax=Math.max(...fi.map(i=>F.river_discharge_max[i]).filter(isF)),fmed=Math.max(...fi.map(i=>F.river_discharge_mean[i]).filter(isF)),nowQ=F.river_discharge[fi[0]];
-    const risk=fmed>=T5?['Cheia significativa provável',3]:fmed>=T2?['Cheia provável',2]:fmax>=T2?['Cheia possível em alguns membros',1]:fmed>=p95?['Vazão alta, abaixo do nível de cheia',1]:['Sem sinal de cheia',0];
-    $('#fK').innerHTML=[['Vazão hoje',nf(nowQ,nowQ<10?1:0)+' m³/s',`mediana histórica ${nf(p50,p50<10?1:0)} m³/s`],['Pico previsto (média do ensemble)',nf(fmed,fmed<10?1:0)+' m³/s',`máximo entre membros ${nf(fmax,fmax<10?1:0)} m³/s`],
+    const risk=fmed>=T5?['Cheia significativa provável',3]:fmed>=T2?['Cheia provável',2]:fmax>=T2?['Cheia possível em algumas simulações',1]:fmed>=p95?['Vazão alta, abaixo do nível de cheia',1]:['Sem sinal de cheia',0];
+    $('#fK').innerHTML=[['Vazão hoje',nf(nowQ,nowQ<10?1:0)+' m³/s',`mediana histórica ${nf(p50,p50<10?1:0)} m³/s`],['Pico previsto (média das simulações)',nf(fmed,fmed<10?1:0)+' m³/s',`máximo entre simulações ${nf(fmax,fmax<10?1:0)} m³/s`],
       ['Cheia de 2 anos',nf(T2,T2<10?1:0)+' m³/s',`5 anos: ${nf(T5,0)} · 10 anos: ${nf(T10,0)} m³/s`],['Situação',risk[0],`recorde ${nf(rec,0)} m³/s em ${recD.split('-').reverse().join('/')}`]]
       .map(([a,v,c],i)=>`<div class="kpi" ${i===3?`style="border-left:6px solid ${['var(--ok)','var(--yel)','var(--org)','var(--red)'][risk[1]]}"`:''}><span class="lab">${esc(a)}</span><b style="${i===3?'font-size:20px;white-space:normal':''}">${esc(v)}</b><small>${esc(c)}</small></div>`).join('');
     const n=F.time.length,line=(v,l,c)=>({label:l,data:Array(n).fill(v),borderColor:c,borderDash:[6,4],borderWidth:1.5,pointRadius:0,fill:false});
     mk('cF',{type:'line',data:{labels:F.time.map(t=>t.slice(8,10)+'/'+t.slice(5,7)),datasets:[
-      {label:'máximo do ensemble',data:F.river_discharge_max,borderColor:'transparent',backgroundColor:'rgba(79,193,198,.22)',pointRadius:0,fill:'+1'},
-      {label:'mínimo do ensemble',data:F.river_discharge_min,borderColor:'transparent',pointRadius:0,fill:false},
-      {label:'Média do ensemble',data:F.river_discharge_mean,borderColor:COL.wet,borderWidth:2.5,pointRadius:0},
-      {label:'Controle',data:F.river_discharge,borderColor:'#eef1ff',borderWidth:1,pointRadius:0},
+      {label:'máximo das simulações',data:F.river_discharge_max,borderColor:'transparent',backgroundColor:'rgba(79,193,198,.22)',pointRadius:0,fill:'+1'},
+      {label:'mínimo das simulações',data:F.river_discharge_min,borderColor:'transparent',pointRadius:0,fill:false},
+      {label:'Média das simulações',data:F.river_discharge_mean,borderColor:COL.wet,borderWidth:2.5,pointRadius:0},
+      {label:'Simulação principal',data:F.river_discharge,borderColor:'#eef1ff',borderWidth:1,pointRadius:0},
       line(T2,'Cheia de 2 anos','#f7e463'),line(T5,'Cheia de 5 anos','#e8452c')]},
       options:{interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{filter:it=>it.datasetIndex>1}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${nf(c.raw,1)} m³/s`}}},scales:{x:{ticks:{maxTicksLimit:12}},y:{title:{display:true,text:'m³/s'}}}}});
     const where=cell.moved?` Célula de rio mais caudalosa perto do local: ${nf(lat,2)}, ${nf(lon,2)} (marcador azul no mapa).`:'';
