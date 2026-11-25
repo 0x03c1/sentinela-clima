@@ -481,6 +481,7 @@ $('#sf').addEventListener('keydown',e=>{const ul=$('#sugg'),bs=[...ul.querySelec
 $('#geo').onclick=()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>setLocation({name:'Minha localização',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>status('#stAm','Não foi possível obter sua localização.',1))};
 $('#alertBadge').addEventListener('click',e=>{e.preventDefault();openTab('amanha');$('#alertas').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('#alertas').focus({preventScroll:true})});
 $('#alertas').tabIndex=-1;
+document.addEventListener('click',e=>{const a=e.target.closest('[data-goalerts]');if(!a)return;e.preventDefault();$('#alertBadge').click()});
 $('#chips').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-i="${i}">${esc(p.name)}</button>`).join('');
 $('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>setLocation(PRESETS[+b.dataset.i]));
 
@@ -513,7 +514,7 @@ function renderKpis(){const k=[],f=S.fc,e=S.ensDay;
   if(e){k.push(['Chuva amanhã (≥ 1 mm)',pc(e.pr1),`mediana ${nf(e.pMed)} mm · ${e.n} membros`]);k.push(['Máxima amanhã',nf(e.txMed)+' °C',`faixa provável ${nf(e.tx10,0)} a ${nf(e.tx90,0)} °C`])}
   else if(f?.daily?.time?.length>1){const D=f.daily;k.push(['Amanhã',isF(D.temperature_2m_max[1])?nf(D.temperature_2m_max[1],0)+' °C':'–',`${D.cond[1]}${isF(D.precipitation_sum[1])?' · chuva '+nf(D.precipitation_sum[1])+' mm':''} · ${f.src}`])}
   else k.push(['Amanhã',S.fcDone?'–':'…',S.fcDone?'previsão indisponível agora':'carregando previsão']);
-  if(f?.daily?.time?.length>1){const h=healthDay(f,1);k.push(['Saúde amanhã',HZ[h.lvl],h.parts[0]?.txt||'sem alerta de calor, frio ou ar seco'])}
+  if(f?.daily?.time?.length>1&&!S.alerts?.list?.length){const h=healthDay(f,1);k.push(['Saúde amanhã',HZ[h.lvl],h.parts[0]?.txt||'sem alerta de calor, frio ou ar seco'])}
   const dr=S.mon&&drought(S.mon);if(dr)k.push(['Chuva dos últimos 3 meses',nf(dr.ratio*100,0)+'% da normal',`${dr.label} · ${dr.lab}`]);
   $('#kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><span class="lab">${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('');
   const v=ONI[ONI_LAST],ph=PHASE[ONI_LAST];
@@ -593,9 +594,15 @@ function healthDay(f,i){const D=f.daily,d=D.time[i];let hs=null,rh=null;
   pairs.forEach(([t,h])=>{if(!isF(t))return;const v=Math.max(t,heatIndex(t,h)??t);hs=hs==null?v:Math.max(hs,v);if(isF(h))rh=rh==null?h:Math.min(rh,h)});
   const tx=D.temperature_2m_max[i],tn=D.temperature_2m_min[i],uv=D.uv_index_max[i];if(isF(tx))hs=Math.max(hs??tx,tx);
   const heat=isF(hs)?HEAT.find(([th])=>hs>=th):null,uvc=isF(uv)?UVS.find(([th])=>uv>=th):null,hum=isF(rh)?HUM.find(([th])=>rh<=th):null,cold=isF(tn)?COLD.find(([th])=>tn<=th):null;
-  const parts=[heat&&{k:'calor',lvl:heat[1],txt:`Calor: ${heat[2].toLowerCase()} (sensação ${nf(hs,0)} °C)`},hum&&{k:'umidade',lvl:hum[1],txt:`Ar seco: ${hum[2].toLowerCase()} (umidade ${nf(rh,0)}%)`},
-    uvc&&uvc[1]&&{k:'uv',lvl:uvc[1],txt:`UV ${nf(uv,0)}: ${uvc[2].toLowerCase()}`},cold&&{k:'frio',lvl:cold[1],txt:`${cold[2]} (mínima ${nf(tn,0)} °C)`}].filter(Boolean).sort((a,b)=>b.lvl-a.lvl);
-  return{d,hs,rh,uv,tn,tx,heat,uvc,hum,cold,lvl:parts[0]?.lvl||0,parts}}
+  let parts=[heat&&{k:'calor',lvl:heat[1],txt:`Calor: ${heat[2].toLowerCase()} (sensação ${nf(hs,0)} °C)`},hum&&{k:'umidade',lvl:hum[1],txt:`Ar seco: ${hum[2].toLowerCase()} (umidade ${nf(rh,0)}%)`},
+    uvc&&uvc[1]&&{k:'uv',lvl:uvc[1],txt:`UV ${nf(uv,0)}: ${uvc[2].toLowerCase()}`},cold&&{k:'frio',lvl:cold[1],txt:`${cold[2]} (mínima ${nf(tn,0)} °C)`}].filter(Boolean);
+  /* alerta oficial (INMET/APAC) do mesmo risco manda: amarelo = Atenção, laranja = Alto, vermelho = Perigo */
+  const off=officialFor(d);for(const k in off){const a=off[k];parts=parts.filter(x=>x.k!==k);parts.push({k,lvl:a.nivel,official:a,txt:`${k==='umidade'?'Ar seco':'Calor'}: alerta oficial ${LV_NAME[a.nivel].toLowerCase()} (${a.src})`})}
+  parts.sort((a,b)=>b.lvl-a.lvl);
+  return{d,hs,rh,uv,tn,tx,heat,uvc,hum,cold,off,lvl:parts[0]?.lvl||0,parts}}
+/* alertas oficiais em vigor em algum momento do dia d (horário de Brasília), por risco */
+function officialFor(d){const o={},s0=Date.parse(d+'T00:00:00-03:00'),e0=s0+864e5;
+  (S.alerts?.list||[]).forEach(a=>{if(a.ini>=e0||a.fim<s0)return;const k=/umidade/i.test(a.evento)?'umidade':/calor|temperatura/i.test(a.evento)?'calor':null;if(k&&(!o[k]||a.nivel>o[k].nivel))o[k]=a});return o}
 const HZ=['Sem alerta','Atenção','Alto','Perigo'];
 /* ---------- alertas oficiais: INMET (Brasil) e APAC (Pernambuco) ---------- */
 /* INMET: apiprevmet3.inmet.gov.br/avisos/ativos ({hoje,futuro}; municípios por código IBGE em `geocodes` e área em `poligono`).
@@ -644,7 +651,7 @@ async function officialAlerts(loc){if(!inBR(loc))return{list:[],note:'Alertas of
   return{list,mun,failed,note:!mun&&list.some(x=>x.geral)?'Município não identificado: mostrando todos os avisos da APAC em vigor em Pernambuco, com as regiões citadas.':''}}
 const fmtDT=t=>new Date(t).toLocaleString('pt-BR',{timeZone:'America/Recife',weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function loadAlerts(){const tok=S.tok,loc=S.loc;S.alerts=null;renderAlerts('Consultando alertas oficiais (INMET e APAC)...');
-  try{const r=await officialAlerts(loc);if(tok!==S.tok)return;S.alerts=r;renderAlerts();if(S.fc)renderHealth()}
+  try{const r=await officialAlerts(loc);if(tok!==S.tok)return;S.alerts=r;renderAlerts();if(S.fc||S.ensDay)renderTomorrow();renderKpis()}
   catch(e){if(tok===S.tok){S.alerts={list:[],failed:['INMET','APAC'],note:''};renderAlerts()}}}
 function renderAlerts(loading){const el=$('#alertas'),hb=$('#alertBadge'),R=S.alerts;
   if(loading){el.innerHTML=`<h4>Alertas oficiais</h4><p class="note">${esc(loading)}</p>`;hb.hidden=true;return}
@@ -657,7 +664,7 @@ function renderAlerts(loading){const el=$('#alertas'),hb=$('#alertBadge'),R=S.al
   el.innerHTML=`<h4>Alertas oficiais para ${esc(where)}</h4>${fail}${R.note?`<p class="note">${esc(R.note)}</p>`:''}`+
     (L.length?L.map(a=>`<article class="alert al${a.nivel}"><header><span class="alv al${a.nivel}">${esc(a.sev)}</span> <b>${esc(a.evento)}</b> <small>${esc(a.src)}${a.num?' · aviso nº '+esc(a.num):''}</small></header>
       <p class="when">${a.ini>now?'Começa ':'Em vigor desde '}${esc(fmtDT(a.ini))} até ${esc(fmtDT(a.fim))}</p>${a.texto?`<p>${esc(a.texto)}</p>`:''}
-      ${a.riscos.length?`<p><b>Riscos:</b> ${esc(a.riscos.join(' '))}</p>`:''}${a.instr.length?`<details><summary>O que fazer (orientação oficial)</summary><ul>${a.instr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
+      ${a.riscos.length?`<p><b>Riscos:</b> ${esc(a.riscos.join(' '))}</p>`:''}${a.instr.length?`<details${a===L[0]?' open':''}><summary>O que fazer (orientação oficial)</summary><ul>${a.instr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
       <a href="${a.link}" target="_blank" rel="noopener">Ver no site ${a.src==='INMET'?'do INMET':'da APAC'}</a></article>`).join('')
     :`<p>Nenhum alerta oficial em vigor para ${esc(where)} ${R.failed?.length?'nas fontes que responderam':'agora'}.</p>`)+
     (inBR(S.loc)?`<p class="note">Fontes: INMET (Instituto Nacional de Meteorologia), para todo o Brasil${inBR(S.loc)&&(R.mun?.uf==='PE'||ufOf(S.loc.admin)==='PE')?', e APAC (Agência Pernambucana de Águas e Clima)':''}. Em emergência: Defesa Civil 199, Bombeiros 193, SAMU 192.</p>`:'')}
@@ -668,27 +675,29 @@ const EFFECTS={calor:['Desidratação','Câimbras de calor','Exaustão pelo calo
   frio:['Hipotermia em quem fica exposto','Piora de gripe, pneumonia e outras doenças respiratórias','Mais risco de infarto e AVC em pessoas com doenças do coração']};
 function renderHealth(){const f=S.fc,el=$('#health');if(!f?.daily||f.daily.time.length<2){el.hidden=true;return}el.hidden=false;
   const H=healthDay(f,1),T=healthDay(f,0),dt=new Date(H.d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  const act=new Set(H.parts.map(p=>p.k)),todo=[],who=new Set();
-  if(act.has('calor')){todo.push('Beba água ao longo do dia, mesmo sem sede, e mais do que o habitual. Quem tem restrição de líquidos por doença do coração ou dos rins deve seguir a orientação do seu médico.','Evite bebidas alcoólicas e muito açucaradas; prefira refeições leves, frutas e verduras.','Evite sol e esforço físico entre 10h e 16h; procure sombra e lugares ventilados.','Use roupas leves e claras, chapéu ou boné.','Nunca deixe crianças, idosos ou animais dentro de carros fechados.');
+  const act=new Set(H.parts.map(p=>p.k)),todo=[],who=new Set(),O=H.off||{},nOff=S.alerts?.list?.length||0;
+  for(const k in O)todo.push(`${k==='umidade'?'Ar seco':'Calor'}: siga as orientações do alerta oficial ${LV_NAME[O[k].nivel].toLowerCase()} (${O[k].src}), no quadro Alertas oficiais.`);
+  if(act.has('calor')&&!O.calor){todo.push('Beba água ao longo do dia, mesmo sem sede, e mais do que o habitual. Quem tem restrição de líquidos por doença do coração ou dos rins deve seguir a orientação do seu médico.','Evite bebidas alcoólicas e muito açucaradas; prefira refeições leves, frutas e verduras.','Evite sol e esforço físico entre 10h e 16h; procure sombra e lugares ventilados.','Use roupas leves e claras, chapéu ou boné.','Nunca deixe crianças, idosos ou animais dentro de carros fechados.');
     ['Idosos','Bebês e crianças pequenas','Gestantes','Pessoas com doenças do coração, dos rins, diabetes ou pressão alta','Trabalhadores ao ar livre e atletas','Pessoas em situação de rua'].forEach(x=>who.add(x))}
-  if(act.has('umidade')){todo.push('Umidifique o ambiente (bacia com água ou toalha molhada no quarto) e use soro fisiológico no nariz e nos olhos.','Evite exercícios ao ar livre nas horas mais secas, entre 10h e 16h.');['Pessoas com asma, rinite ou bronquite','Idosos','Bebês e crianças pequenas'].forEach(x=>who.add(x))}
+  if(act.has('calor')&&O.calor)['Idosos','Bebês e crianças pequenas','Gestantes','Pessoas com doenças do coração, dos rins, diabetes ou pressão alta','Trabalhadores ao ar livre e atletas','Pessoas em situação de rua'].forEach(x=>who.add(x));
+  if(act.has('umidade')&&O.umidade)['Pessoas com asma, rinite ou bronquite','Idosos','Bebês e crianças pequenas'].forEach(x=>who.add(x));
+  if(act.has('umidade')&&!O.umidade){todo.push('Umidifique o ambiente (bacia com água ou toalha molhada no quarto) e use soro fisiológico no nariz e nos olhos.','Evite exercícios ao ar livre nas horas mais secas, entre 10h e 16h.');['Pessoas com asma, rinite ou bronquite','Idosos','Bebês e crianças pequenas'].forEach(x=>who.add(x))}
   if(isF(H.uv)&&H.uv>=3)todo.push(`Proteja-se do sol (UV ${nf(H.uv,0)}, ${H.uvc[2].toLowerCase()}): protetor solar FPS 30 ou mais, reaplicado a cada 2 horas, óculos escuros e chapéu.`);
   if(act.has('frio')){todo.push('Agasalhe-se em camadas e proteja cabeça, mãos e pés.','Não use fogareiro ou braseiro em ambiente fechado (risco de intoxicação).','Se vir alguém dormindo na rua no frio, acione a assistência social ou a Defesa Civil (199).');['Idosos','Bebês','Pessoas em situação de rua','Pessoas com doenças respiratórias ou do coração'].forEach(x=>who.add(x))}
   if(!todo.length)todo.push('Sem alerta de calor, frio ou ar seco para amanhã. Mantenha a hidratação habitual.');
   const box=(t,v,s)=>`<div class="hbox"><small>${esc(t)}</small><b>${esc(v)}</b><small>${esc(s)}</small></div>`;
   const eff=[...act].map(k=>`<li><b>${{calor:'Calor',umidade:'Ar seco',uv:'Sol (UV)',frio:'Frio'}[k]}:</b> ${esc(EFFECTS[k].join('; '))}.</li>`).join('');
-  const off=(S.alerts?.list||[]).filter(a=>/umidade|calor|temperatura|onda/i.test(a.evento));
-  el.className=`card health l${Math.max(H.lvl,off[0]?.nivel||0)}`;
-  el.innerHTML=`<h4>Saúde amanhã, ${esc(dt)}: <span class="hz hz${H.lvl}">${HZ[H.lvl]}</span></h4>
-    ${off.length?`<p class="offalert"><b>Alerta oficial em vigor:</b> ${esc(off.map(a=>`${a.evento} (${a.src}, ${a.sev.toLowerCase()}) até ${fmtDT(a.fim)}`).join('; '))}. Siga as orientações oficiais.</p>`:''}<p class="note" style="margin-top:2px">${H.parts.length?esc(H.parts.map(p=>p.txt).join(' · '))+'.':'Sem alerta de calor, frio ou ar seco.'} Hoje: ${T.parts.length?esc(T.parts.map(p=>p.txt).join(' · ')):'sem alerta'}.</p>
-    <div class="hgrid">${box('Sensação térmica máxima',isF(H.hs)?nf(H.hs,0)+' °C':'–',H.heat?`${H.heat[2]}: ${H.heat[3]}`:'sem risco de calor pela escala da NOAA')}
+  el.className=`card health l${H.lvl}`;
+  el.innerHTML=`<h4>Saúde amanhã, ${esc(dt)}${nOff?': o que mais observar':''} <span class="hz hz${H.lvl}">${HZ[H.lvl]}</span></h4>
+    ${nOff?`<p class="offalert">Há ${nOff>1?nOff+' alertas oficiais':'um alerta oficial'} para este local. Eles valem mais que a estimativa desta página: <a href="#alertas" data-goalerts>ver alertas oficiais</a>.</p>`:''}<p class="note" style="margin-top:2px">${H.parts.length?esc(H.parts.map(p=>p.txt).join(' · '))+'.':'Sem alerta de calor, frio ou ar seco.'} Hoje: ${T.parts.length?esc(T.parts.map(p=>p.txt).join(' · ')):'sem alerta'}.</p>
+    <div class="hgrid">${box('Sensação térmica máxima',isF(H.hs)?nf(H.hs,0)+' °C':'–',O.calor?`Alerta oficial ${LV_NAME[O.calor.nivel].toLowerCase()} (${O.calor.src})`:H.heat?`${H.heat[2]}: ${H.heat[3]}`:'sem risco de calor pela escala da NOAA')}
       ${box('Índice UV máximo',isF(H.uv)?nf(H.uv,0):'–',H.uvc?H.uvc[2]+' (escala da OMS)':'indisponível nesta fonte')}
-      ${box('Umidade mínima',isF(H.rh)?nf(H.rh,0)+'%':'–',H.hum?`${H.hum[2]} (níveis do INMET e da Defesa Civil)`:isF(H.rh)?'adequada':'indisponível nesta fonte')}
+      ${box('Umidade mínima',isF(H.rh)?nf(H.rh,0)+'%':'–',O.umidade?`Alerta oficial ${LV_NAME[O.umidade.nivel].toLowerCase()} (${O.umidade.src})`:H.hum?`${H.hum[2]} (níveis do INMET e da Defesa Civil)`:isF(H.rh)?'adequada':'indisponível nesta fonte')}
       ${box('Temperatura mínima',isF(H.tn)?nf(H.tn,0)+' °C':'–',H.cold?H.cold[2]:'sem risco de frio')}</div>
     <div class="hcols">${eff?`<div><b>Riscos para a saúde</b><ul>${eff}</ul></div>`:''}<div><b>O que fazer</b><ul>${todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
       ${who.size?`<div><b>Quem precisa de mais cuidado</b><ul>${[...who].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>
     ${act.has('calor')||act.has('frio')?`<div class="sos"><b>Sinais de alerta:</b> ${act.has('calor')?'tontura, dor de cabeça forte, náusea ou vômito, câimbras, pele quente e seca, confusão ou desmaio. Leve a pessoa para a sombra, molhe a pele, ofereça água se ela estiver consciente e':'tremores intensos, fala enrolada, sonolência ou confusão. Aqueça a pessoa aos poucos com cobertores e'} ligue para o <b>SAMU (192)</b>. Bombeiros: 193. Defesa Civil: 199.</div>`:''}
-    <p class="note">Orientação geral para a população, calculada com o índice de calor da NOAA (temperatura e umidade), o índice UV da OMS, os níveis de umidade do INMET e da Defesa Civil e a temperatura mínima. Previsão de ${esc(f.src)}. Não substitui atendimento médico nem os alertas oficiais.</p>`}
+    <p class="note">Orientação geral para a população, calculada (quando não há alerta oficial para o risco) com o índice de calor da NOAA (temperatura e umidade), o índice UV da OMS, os níveis de umidade do INMET e da Defesa Civil e a temperatura mínima. Previsão de ${esc(f.src)}. Não substitui atendimento médico nem os alertas oficiais.</p>`}
 const ENS_MODELS=['ecmwf_ifs025','gfs025','icon_seamless'];
 const MODEL_NAME={ecmwf_ifs025:'ECMWF IFS',gfs025:'NOAA GFS',icon_seamless:'DWD ICON'};
 async function fetchEnsemble(lat,lon){const b=`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${lat}&longitude=${lon}&timezone=auto&forecast_days=4`;
