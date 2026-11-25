@@ -36,10 +36,20 @@ a{color:var(--teal)}
 .search{position:relative;display:flex;flex-wrap:wrap;gap:8px}
 input,select,button{font:inherit;font-size:16px;color:var(--ink)}
 input[type=search]{flex:1 1 280px;min-height:46px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#0a1230}
-select{min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#0a1230}
-button{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--teal);color:#06213a;font-weight:600;cursor:pointer}
+select{min-height:44px;cursor:pointer;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#0a1230}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--teal);color:#06213a;font-weight:600;cursor:pointer;touch-action:manipulation;transition:background-color .15s,border-color .15s,color .15s,filter .15s,transform .1s}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button.ghost:hover:not(:disabled),.chips button:hover{background:rgba(79,193,198,.18);border-color:rgba(79,193,198,.55);filter:none}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.sm{min-height:34px;padding:2px 10px}
+.retry{margin-inline-start:10px;min-height:36px;padding:4px 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[role=tabpanel]:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+html{scroll-padding-top:64px}
+.skip{position:absolute;left:12px;top:-80px;z-index:2000;background:var(--yel);color:#06213a;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+main:focus{outline:none}
 .sugg{position:absolute;top:52px;left:0;right:0;z-index:1000;list-style:none;margin:0;padding:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;max-width:640px}
 .sugg li button{width:100%;text-align:left;background:transparent;color:var(--ink);font-weight:500;border-radius:6px}
 .sugg li button:hover{background:rgba(79,193,198,.15)}
@@ -63,6 +73,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .tabs{display:flex;gap:6px;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:900}
 .tabs button{flex:none;background:transparent;color:var(--mut);border-radius:0;border-bottom:3px solid transparent;font-weight:600}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.tabs button:hover{color:var(--ink);filter:none}
+.tabs button:focus-visible{outline-offset:-3px}
 .tab[hidden]{display:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -85,25 +97,30 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--mut);font-weight:600}
-td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n{white-space:nowrap}
 .pos{color:#7fe0c0}.neg{color:#ffc27a}.hot{color:#ff9b85}.cold{color:#9cc2ff}
 .pill{display:inline-block;padding:0 8px;border-radius:99px;font-size:12px;font-weight:600}
 .p-EN{background:rgba(232,69,44,.25)}.p-LN{background:rgba(91,156,255,.25)}.p-N{background:rgba(141,151,196,.2)}
 pre,.scroll{overflow-x:auto}
 .scroll button{flex:none}
 details{margin-top:10px}
-summary{cursor:pointer;color:var(--teal)}
+summary{cursor:pointer;color:var(--teal);padding:10px 0}
 textarea{width:100%;min-height:120px;background:#0a1230;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:13px/1.4 ui-monospace,monospace;padding:8px}
 .method p,.method li{max-width:82ch}
 .method h4{margin-top:18px}
 footer{color:var(--mut);font-size:13px}
 .leaflet-container{background:#0a1230;font-family:inherit}
+.leaflet-container .leaflet-control-attribution{background:rgba(10,18,48,.88);color:var(--mut)}
+.leaflet-container .leaflet-control-attribution a{color:var(--teal)}
+@media(pointer:coarse){.chips button,button.sm{min-height:44px}.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}}
 @media(max-width:900px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}#map{min-height:300px}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut);white-space:normal;text-align:start}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="top band"><div class="wrap">
   <div class="brand"><h1>Sentinela Clima</h1>
   <p>Probabilidades de chuva, calor, vento e tempestade para amanhã, impacto do El Niño por local, risco sísmico e cheias de rios, calculados a partir de dados abertos e verificáveis.</p></div>
@@ -117,7 +134,7 @@ footer{color:var(--mut);font-size:13px}
 </div></header>
 
 <section class="hero band"><div class="wrap">
-  <div class="mapwrap"><div id="map" role="region" aria-label="Mapa"></div><p class="hint">Clique no mapa para analisar qualquer ponto (para rios, clique sobre o canal).</p></div>
+  <div class="mapwrap"><div id="map" role="region" aria-label="Mapa interativo: clique para analisar um ponto; setas movem o mapa e + e − mudam o zoom"></div><p class="hint">Clique no mapa para analisar qualquer ponto (para rios, clique sobre o canal).</p></div>
   <div class="now">
     <div class="locline"><h2 id="locName">Carregando...</h2><span id="locMeta"></span></div>
     <div class="kpis" id="kpis"></div>
@@ -125,7 +142,7 @@ footer{color:var(--mut);font-size:13px}
   </div>
 </div></section>
 
-<nav class="tabs scroll" id="tabs" role="tablist">
+<nav class="tabs scroll" id="tabs" role="tablist" aria-label="Seções da análise">
   <button role="tab" data-tab="amanha" aria-selected="true">Amanhã</button>
   <button role="tab" data-tab="enso" aria-selected="false">El Niño e clima local</button>
   <button role="tab" data-tab="regioes" aria-selected="false">Comparar regiões</button>
@@ -134,7 +151,7 @@ footer{color:var(--mut);font-size:13px}
   <button role="tab" data-tab="metodo" aria-selected="false">Fontes e método</button>
 </nav>
 
-<main>
+<main id="conteudo" tabindex="-1">
 <section id="tab-amanha" class="tab band"><div class="wrap">
   <div class="st" id="stAm"></div>
   <h3 id="amTitle">Previsão probabilística para amanhã</h3>
@@ -256,7 +273,10 @@ async function getJSON(url,ms=60000){let t;const timeout=new Promise((_,rej)=>{t
     if(!r.ok||j.error)throw new Error(j.reason||('HTTP '+r.status));return j}
   catch(e){if(e.name==='AbortError')throw new Error('tempo esgotado');throw e}finally{clearTimeout(t)}}
 const pick=(o,v)=>{const k=Object.keys(o).find(k=>k===v||k.startsWith(v+'_'));return k?o[k]:[]};
-function status(id,msg,err){const el=$(id);el.textContent=msg||'';el.classList.toggle('err',!!err)}
+function status(id,msg,err,retry){const el=$(id);el.textContent=msg||'';el.classList.toggle('err',!!err);
+  if(retry){const b=document.createElement('button');b.type='button';b.className='ghost retry';b.textContent='Tentar de novo';b.onclick=retry;el.append(' ',b)}}
+/* tabelas .stack viram cartões no celular: cada célula recebe o rótulo da coluna */
+function stackLabels(t){const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=h[i]||''))}
 
 /* ---------- ONI (NOAA CPC, ERSSTv5) embutido; índice = ano*12 + mês central (0..11) ---------- */
 const ONI_RAW=`1950 -1.32 -1.20 -1.12 -1.08 -1.10 -0.90 -0.62 -0.57 -0.56 -0.62 -0.66 -0.79
@@ -351,8 +371,9 @@ const phaseName=p=>p==='EN'?'El Niño':p==='LN'?'La Niña':'Neutro';
 /* ---------- estado ---------- */
 const S={loc:null,tok:0,tab:'amanha',fc:null,ens:null,ensDay:null,daily:null,mon:null,tx:null,charts:{},loaded:{},cache:new Map()};
 const COL={EN:'#e8452c',ENs:'#ff6a3d',ENl:'#f59f4a',N:'#8d97c4',LN:'#5b9cff',wet:'#4fc1c6',dry:'#d9a441',ink:'#eef1ff',mut:'#a9b3e0'};
-if(window.Chart){Chart.defaults.color='#b9c3ee';Chart.defaults.borderColor='rgba(169,179,224,.14)';Chart.defaults.font.family='"Red Hat Text",system-ui,sans-serif';Chart.defaults.maintainAspectRatio=false;Chart.defaults.animation=false;Chart.defaults.plugins.legend.labels.boxWidth=12}
-function mk(id,cfg){if(!window.Chart)return;S.charts[id]?.destroy();S.charts[id]=new Chart(document.getElementById(id),cfg)}
+if(window.Chart){Chart.defaults.locale='pt-BR';Chart.defaults.color='#b9c3ee';Chart.defaults.borderColor='rgba(169,179,224,.14)';Chart.defaults.font.family='"Red Hat Text",system-ui,sans-serif';Chart.defaults.maintainAspectRatio=false;Chart.defaults.animation=false;Chart.defaults.plugins.legend.labels.boxWidth=12}
+function mk(id,cfg){if(!window.Chart)return;S.charts[id]?.destroy();const cv=document.getElementById(id);S.charts[id]=new Chart(cv,cfg);
+  const h=cv.closest('.card')?.querySelector('h4')?.textContent;cv.setAttribute('role','img');cv.setAttribute('aria-label','Gráfico: '+(h||id)+'. Os números principais também aparecem no texto e nas tabelas da seção.')}
 const PRESETS=[['Recife',-8.05,-34.88,'PE'],['Petrolândia',-9.07,-38.30,'PE'],['Paulo Afonso',-9.41,-38.21,'BA'],['Tacaratu',-9.10,-38.15,'PE'],['Petrolina',-9.39,-40.50,'PE'],['Fortaleza',-3.72,-38.54,'CE'],['Manaus',-3.12,-60.02,'AM'],['São Paulo',-23.55,-46.63,'SP'],['Porto Alegre',-30.03,-51.23,'RS']].map(([name,lat,lon,admin])=>({name,lat,lon,admin}));
 const RG_DEFAULT=[['Manaus',-3.12,-60.02],['Belém',-1.46,-48.49],['Fortaleza',-3.72,-38.54],['Natal',-5.79,-35.21],['Recife',-8.05,-34.88],['Petrolina',-9.39,-40.50],['Paulo Afonso',-9.41,-38.21],['Salvador',-12.97,-38.50],['Brasília',-15.79,-47.88],['Belo Horizonte',-19.92,-43.94],['São Paulo',-23.55,-46.63],['Curitiba',-25.43,-49.27],['Porto Alegre',-30.03,-51.23]].map(([name,lat,lon])=>({name,lat,lon}));
 
@@ -374,20 +395,32 @@ async function showSugg(q){const ul=$('#sugg');if(q.length<3){ul.hidden=true;ret
 $('#q').addEventListener('input',e=>{clearTimeout(gT);gT=setTimeout(()=>showSugg(e.target.value.trim()),350)});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();showSugg($('#q').value.trim())});
 document.addEventListener('click',e=>{if(!e.target.closest('#sf'))$('#sugg').hidden=true});
+$('#sf').addEventListener('keydown',e=>{const ul=$('#sugg'),bs=[...ul.querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+  if(e.key==='Escape'&&!ul.hidden){ul.hidden=true;$('#q').focus();e.preventDefault()}
+  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!ul.hidden&&bs.length){e.preventDefault();const n=e.key==='ArrowDown'?(i<0?0:Math.min(i+1,bs.length-1)):i-1;n<0?$('#q').focus():bs[n].focus()}});
 $('#geo').onclick=()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>setLocation({name:'Minha localização',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>status('#stAm','Não foi possível obter sua localização.',1))};
 $('#chips').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-i="${i}">${esc(p.name)}</button>`).join('');
 $('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>setLocation(PRESETS[+b.dataset.i]));
 
 /* ---------- abas ---------- */
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
-function openTab(t){S.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+/* padrão ARIA de abas: aria-controls, tabpanel, tabindex móvel e setas/Home/End */
+const TABS=[...document.querySelectorAll('#tabs button')];
+TABS.forEach(b=>{const t=b.dataset.tab,p=$('#tab-'+t);b.id='tb-'+t;b.setAttribute('aria-controls',p.id);b.tabIndex=t===S.tab?0:-1;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);p.tabIndex=0;b.onclick=()=>openTab(t)});
+$('#tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(document.activeElement);if(i<0)return;
+  const n={ArrowRight:(i+1)%TABS.length,ArrowLeft:(i-1+TABS.length)%TABS.length,Home:0,End:TABS.length-1}[e.key];
+  if(n==null)return;e.preventDefault();TABS[n].focus();openTab(TABS[n].dataset.tab)});
+document.querySelectorAll('.st').forEach(e=>e.setAttribute('role','status'));
+function openTab(t){S.tab=t;TABS.forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on){const nv=$('#tabs'),l=b.offsetLeft,r=l+b.offsetWidth;if(l<nv.scrollLeft)nv.scrollLeft=l-16;else if(r>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=r-nv.clientWidth+16}});
   document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='tab-'+t);
   if(t==='sismos'&&!S.loaded.q)loadQuakes();if(t==='rios'&&!S.loaded.f)loadFlood();if(t==='enso'&&S.mon)renderEnso();if(t==='regioes')renderRg();
   try{history.replaceState(null,'','#'+t)}catch{}}
 
 /* ---------- local ---------- */
-function setLocation(loc){S.loc=loc;S.tok++;S.loaded={};S.fc=S.ens=S.ensDay=S.daily=S.mon=S.tx=S.txRaw=S.tomorrow=null;
+function setLocation(loc){S.loc=loc;S.tok++;S.loaded={};S.fc=S.ens=S.ensDay=S.daily=S.mon=S.tx=S.txRaw=S.tomorrow=null;S.txFail=false;
   try{localStorage.setItem('sent:loc',JSON.stringify(loc))}catch{}
+  /* URL compartilhável: ?local=Recife&lat=-8.05&lon=-34.88 (o hash continua indicando a aba) */
+  try{const u=new URL(location.href);u.searchParams.set('local',loc.name);u.searchParams.set('lat',(+loc.lat).toFixed(3));u.searchParams.set('lon',(+loc.lon).toFixed(3));
+    if(loc.admin)u.searchParams.set('uf',loc.admin);else u.searchParams.delete('uf');history.replaceState(null,'',u)}catch{}
   $('#locName').textContent=loc.name;$('#locMeta').textContent=`${nf(loc.lat,3)}, ${nf(loc.lon,3)}${loc.admin?' · '+loc.admin:''}`;
   if(map){locLayer.clearLayers();L.circleMarker([loc.lat,loc.lon],{radius:9,color:'#fff',weight:2,fillColor:COL.wet,fillOpacity:.9}).addTo(locLayer);map.setView([loc.lat,loc.lon],Math.max(map.getZoom(),6))}
   renderKpis();loadForecast();loadClimate();if(S.tab==='sismos')loadQuakes();if(S.tab==='rios')loadFlood()}
@@ -433,16 +466,17 @@ async function loadForecast(){const tok=S.tok,{lat,lon}=S.loc;status('#stAm','Co
   if(e.status==='fulfilled')S.ens=e.value;else errs.push('ensemble: '+e.reason.message);
   const tomorrow=S.fc?.daily?.time?.[1]||(S.ens?.hourly?.time?.find(t=>t.slice(0,10)>S.ens.hourly.time[0].slice(0,10))||'').slice(0,10);
   S.tomorrow=tomorrow;if(S.ens&&tomorrow)S.ensDay=ensembleDay(S.ens,tomorrow);
-  status('#stAm',errs.length?'Falha parcial: '+errs.join('; '):`Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`,errs.length);
+  status('#stAm',errs.length?'Falha parcial: '+errs.join('; ')+'.':`Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`,errs.length,errs.length?loadForecast:null);
   renderTomorrow();renderKpis()}
 const lvl=p=>!isF(p)?0:p>=.6?3:p>=.3?2:p>=.1?1:0;
 const LVL=['baixo','atenção','alto','muito alto'];
 function renderTomorrow(){const e=S.ensDay,f=S.fc,d=S.tomorrow;S.tx=txClim();
   if(d){const dt=new Date(d+'T12:00:00');$('#amTitle').textContent='Previsão probabilística para amanhã, '+dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}
-  if(e){const heatTh=S.tx?.p95,heatP=isF(heatTh)?prob(e.TX,x=>x>=heatTh):prob(e.TX,x=>x>=35);
+  /* calor: só usa o limiar fixo de 35 °C se o P95 da época falhar; enquanto carrega, não mostra risco (evita alarme falso) */
+  if(e){const heatTh=S.tx?.p95,heatWait=!isF(heatTh)&&!S.txFail,heatP=isF(heatTh)?prob(e.TX,x=>x>=heatTh):heatWait?null:prob(e.TX,x=>x>=35);
     const R=[['Chuva (≥ 1 mm)',e.pr1,`mediana ${nf(e.pMed)} mm`,0],['Chuva forte (≥ 30 mm)',e.pr30,`em 10% dos membros passa de ${nf(e.p90,0)} mm`,1],['Chuva extrema (≥ 50 mm)',e.pr50,'limiar de alagamentos e deslizamentos',1],
       ['Tempestade',e.storm,'CAPE ≥ 1.500 J/kg com chuva ≥ 5 mm',1],['Ventania (rajada ≥ 60 km/h)',e.g60,isF(e.gMed)?`rajada mediana ${nf(e.gMed,0)} km/h`:'sem dado de rajada',1],
-      ['Calor extremo',heatP,isF(heatTh)?`máxima ≥ ${nf(heatTh)} °C (percentil 95 da época)`:'máxima ≥ 35 °C',1]];
+      ['Calor extremo',heatP,isF(heatTh)?`máxima ≥ ${nf(heatTh)} °C (percentil 95 da época)`:heatWait?'calculando o percentil 95 da época...':'máxima ≥ 35 °C (percentil da época indisponível)',heatWait?0:1]];
     $('#risks').innerHTML=R.map(([t,p,s,risky])=>{const L=risky?lvl(p):0;return`<div class="rk lv${L}"><span>${esc(t)}</span><b>${pc(p)}</b><span>${esc(s)}</span><br>${risky?`<em>risco ${LVL[L]}</em>`:''}</div>`}).join('');
     const bins=[[0,1,'< 1'],[1,5,'1–5'],[5,10,'5–10'],[10,20,'10–20'],[20,30,'20–30'],[30,50,'30–50'],[50,80,'50–80'],[80,1e9,'≥ 80']];
     const P=e.M.map(m=>m.p).filter(isF);
@@ -465,13 +499,13 @@ function renderTomClim(){const D=S.daily,d=S.tomorrow,e=S.ensDay;if(!D||!d)retur
   const doy=s=>{const y=+s.slice(0,4),m=+s.slice(5,7)-1,dd=+s.slice(8,10);return(Date.UTC(y,m,dd)-Date.UTC(y,0,1))/864e5};const t0=doy(d);
   const P=[];D.time.forEach((t,i)=>{const y=+t.slice(0,4);if(y<1991||y>2020)return;const x=Math.abs(doy(t)-t0);if(Math.min(x,365-x)<=7)P.push(D.p[i])});
   const pr1=prob(P,x=>x>=1),wet=P.filter(x=>x>=1),p95=quant(P,.95),p99=quant(P,.99);
-  let h=`<table><tbody><tr><th>Indicador</th><th class="n">Normal da época</th><th class="n">Amanhã (ensemble)</th></tr>
+  let h=`<div class="scroll"><table><thead><tr><th>Indicador</th><th class="n">Normal da época</th><th class="n">Amanhã (ensemble)</th></tr></thead><tbody>
   <tr><td>Chance de chuva ≥ 1 mm</td><td class="n">${pc(pr1)}</td><td class="n">${pc(e?.pr1)}</td></tr>
   <tr><td>Chuva típica em dia chuvoso</td><td class="n">${nf(quant(wet,.5))} mm</td><td class="n">${nf(e?.pMed)} mm</td></tr>
   <tr><td>Dia muito chuvoso (percentil 95)</td><td class="n">${nf(p95)} mm</td><td class="n">${e?pc(prob(e.M.map(m=>m.p),x=>x>=p95)):'–'}</td></tr>
   <tr><td>Dia extremo (percentil 99)</td><td class="n">${nf(p99)} mm</td><td class="n">${e?pc(prob(e.M.map(m=>m.p),x=>x>=p99)):'–'}</td></tr>`;
   if(S.tx)h+=`<tr><td>Temperatura máxima típica</td><td class="n">${nf(S.tx.med)} °C</td><td class="n">${nf(e?.txMed)} °C</td></tr><tr><td>Máxima muito alta (percentil 95)</td><td class="n">${nf(S.tx.p95)} °C</td><td class="n">${e?pc(prob(e.TX,x=>x>=S.tx.p95)):'–'}</td></tr>`;
-  h+='</tbody></table>';
+  h+='</tbody></table></div>';
   if(e&&isF(pr1)){const r=e.pr1/Math.max(pr1,.01);h+=`<p class="note">Janela de ±7 dias em torno de ${esc(d.slice(8,10)+'/'+d.slice(5,7))}, anos 1991 a 2020 (ERA5, ${P.length} dias). A chance de chuva amanhã está ${r>1.3?'acima':r<.7?'abaixo':'próxima'} da frequência normal desta época.</p>`}
   $('#climTom').innerHTML=h}
 
@@ -499,9 +533,9 @@ async function loadClimate(){const tok=S.tok,loc=S.loc,key=loc.lat.toFixed(3)+',
     if(tok!==S.tok)return;S.daily=D;S.mon=monthly(D);
     status('#stEn',`ERA5 de 01/01/1950 a ${D.end.split('-').reverse().join('/')}, célula de ~25 km${isF(D.elev)?', altitude '+nf(D.elev,0)+' m':''}.`);
     renderKpis();renderTomClim();if(S.tab==='enso')renderEnso();loadTx(tok,loc)}
-  catch(e){if(tok===S.tok)status('#stEn','Não foi possível carregar a série histórica: '+e.message,1)}}
+  catch(e){if(tok===S.tok){S.txFail=true;if(S.ensDay)renderTomorrow();status('#stEn','Não foi possível carregar a série histórica: '+e.message+'.',1,loadClimate)}}}
 async function loadTx(tok,loc){try{const j=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=1991-01-01&end_date=2020-12-31&daily=temperature_2m_max&models=era5&timezone=auto`,90000);
-  if(tok!==S.tok)return;S.txRaw={T:j.daily.time,X:pick(j.daily,'temperature_2m_max')};renderTomorrow()}catch{}}
+  if(tok!==S.tok)return;S.txRaw={T:j.daily.time,X:pick(j.daily,'temperature_2m_max')};if(S.ensDay)renderTomorrow()}catch{if(tok===S.tok){S.txFail=true;if(S.ensDay)renderTomorrow()}}}
 function txClim(){if(!S.txRaw||!S.tomorrow)return null;const{T,X}=S.txRaw,v=[];
   const doy=s=>(Date.UTC(2001,+s.slice(5,7)-1,+s.slice(8,10))-Date.UTC(2001,0,1))/864e5,d0=doy(S.tomorrow);
   T.forEach((t,i)=>{const x=Math.abs(doy(t)-d0);if(Math.min(x,365-x)<=7)v.push(X[i])});return v.length?{p95:quant(v,.95),med:quant(v,.5)}:null}
@@ -569,7 +603,7 @@ function renderEnso(){const mon=S.mon;if(!mon)return;const kind=$('#selVar').val
     $('#tExt').innerHTML='<thead><tr><th>Ano (set a ago)</th><th class="n">Pico ONI</th><th class="n">Total</th><th class="n">% da normal</th><th class="n">Dias ≥ 30 mm</th><th class="n">Dias ≥ 50 mm</th><th class="n">Maior chuva diária</th></tr></thead><tbody>'+
       an.filter(a=>hy[a.y]&&hy[a.y].n>=360).map(a=>row(`${a.y}–${String(a.y+1).slice(2)}`,hy[a.y],sg(a.peak,2))).join('')+
       row(`Média dos outros ${oth.length} anos`,{tot:avg('tot'),d30:avg('d30'),d50:avg('d50'),mx:avg('mx'),md:''},'–')+
-      (hy[Y0]&&!anSet.has(Y0)?row(`${Y0}–${String(Y0+1).slice(2)}`,hy[Y0],sg(ONI[ONI_LAST],2),true):'')+'</tbody>'}
+      (hy[Y0]&&!anSet.has(Y0)?row(`${Y0}–${String(Y0+1).slice(2)}`,hy[Y0],sg(ONI[ONI_LAST],2),true):'')+'</tbody>';stackLabels($('#tExt'))}
   /* correlação e composição */
   const cr=corrMonths(seasA,lag);
   $('#hCorr').textContent=`Correlação entre ONI${lag?` (${lag} ${lag>1?'meses':'mês'} antes)`:''} e ${vName} local`;
@@ -605,8 +639,8 @@ const rColor=r=>{if(!isF(r))return'#56608f';const t=Math.max(-1,Math.min(1,r/0.7
 function renderRg(){const m=+$('#rgSeason').value,lag=+$('#rgLag').value;const rows=RG.map((l,i)=>{const P=rgRes.get(l.lat+','+l.lon);return{l,i,mt:P?rgMetrics(P,m,lag):null}});
   const sorted=rows.slice().sort((a,b)=>(a.mt?.r??9)-(b.mt?.r??9));
   $('#tRg').innerHTML=`<thead><tr><th>Local</th><th class="n">r (ONI × chuva ${seasLab(m)})</th><th class="n">El Niño forte</th><th class="n">La Niña</th><th class="n">Significância</th><th></th></tr></thead><tbody>`+
-    sorted.map(({l,i,mt})=>`<tr><td>${esc(l.name)}</td><td class="n" style="color:${rColor(mt?.r)}">${mt?nf(mt.r,2):'–'}</td><td class="n ${mt?.ens<0?'neg':'pos'}">${mt&&isF(mt.ens)?sg(mt.ens,0)+'% (n='+mt.nEns+')':'–'}</td><td class="n ${mt?.ln<0?'neg':'pos'}">${mt&&isF(mt.ln)?sg(mt.ln,0)+'% (n='+mt.nLn+')':'–'}</td><td class="n">${mt&&isF(mt.p)?(mt.p<.05?'p < 0,05':'não significativa'):'–'}</td><td><button type="button" class="ghost" data-rm="${i}" style="min-height:34px;padding:2px 10px">Remover</button></td></tr>`).join('')+'</tbody>';
-  $('#tRg').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{RG.splice(+b.dataset.rm,1);saveRg();renderRg()});
+    sorted.map(({l,i,mt})=>`<tr><td>${esc(l.name)}</td><td class="n" style="color:${mt&&isF(mt.r)?rColor(mt.r):'var(--mut)'}">${mt?nf(mt.r,2):'–'}</td><td class="n ${mt?.ens<0?'neg':'pos'}">${mt&&isF(mt.ens)?sg(mt.ens,0)+'% (n='+mt.nEns+')':'–'}</td><td class="n ${mt?.ln<0?'neg':'pos'}">${mt&&isF(mt.ln)?sg(mt.ln,0)+'% (n='+mt.nLn+')':'–'}</td><td class="n">${mt&&isF(mt.p)?(mt.p<.05?'p < 0,05':'não significativa'):'–'}</td><td><button type="button" class="ghost sm" data-rm="${i}" aria-label="Remover ${esc(l.name)}">Remover</button></td></tr>`).join('')+'</tbody>';
+  stackLabels($('#tRg'));$('#tRg').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{RG.splice(+b.dataset.rm,1);saveRg();renderRg()});
   const done=sorted.filter(x=>x.mt&&isF(x.mt.r));
   if(done.length)mk('cRg',{type:'bar',data:{labels:done.map(x=>x.l.name),datasets:[{label:'r',data:done.map(x=>x.mt.r),backgroundColor:done.map(x=>rColor(x.mt.r)),borderRadius:3}]},
     options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const x=done[c.dataIndex].mt;return`r = ${nf(x.r,2)}; El Niño forte ${sg(x.ens,0)}%; La Niña ${sg(x.ln,0)}%`}}}},scales:{x:{min:-1,max:1,title:{display:true,text:`correlação ONI × chuva em ${seasLab(m)}`}}}}});
@@ -638,7 +672,7 @@ async function loadQuakes(){if(!S.loc)return;const tok=S.tok,{lat,lon}=S.loc,rad
     if(map){qLayer.clearLayers();L.circle([lat,lon],{radius:rad*1000,color:'#f7e463',weight:1,fill:false,dashArray:'4 6'}).addTo(qLayer);
       rec.features.forEach(f=>{const c=f.geometry.coordinates,m=f.properties.mag;L.circleMarker([c[1],c[0]],{radius:Math.max(3,m*2),color:'#e8452c',weight:1,fillOpacity:.5}).bindTooltip(`M ${nf(m,1)} · ${esc(f.properties.place||'')}`).addTo(qLayer)})}
     status('#stQ',`Catálogo USGS consultado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}, raio de ${rad.toLocaleString('pt-BR')} km.`)}
-  catch(e){if(tok===S.tok)status('#stQ','Falha ao consultar a USGS: '+e.message,1)}}
+  catch(e){if(tok===S.tok)status('#stQ','Falha ao consultar a USGS: '+e.message+'.',1,loadQuakes)}}
 
 /* ---------- rios e cheias ---------- */
 /* GloFAS usa a célula de ~5 km mais próxima, que raramente cai no canal do rio. Se o ponto tem vazão desprezível,
@@ -675,7 +709,7 @@ async function loadFlood(){if(!S.loc)return;const tok=S.tok;S.loaded.f=true;stat
       options:{interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{filter:it=>it.datasetIndex>1}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${nf(c.raw,1)} m³/s`}}},scales:{x:{ticks:{maxTicksLimit:12}},y:{title:{display:true,text:'m³/s'}}}}});
     const where=cell.moved?` Célula de rio mais caudalosa perto do local: ${nf(lat,2)}, ${nf(lon,2)} (marcador azul no mapa).`:'';
     status('#stF',p50<1?'Atenção: vazão muito baixa neste ponto; provavelmente não está sobre um rio relevante. Clique sobre o canal do rio no mapa.':`GloFAS consultado. Histórico de ${am.length} anos completos (desde ${H.time.find((t,i)=>isF(Q[i]))?.slice(0,4)}).${where}`,p50<1)}
-  catch(e){if(tok===S.tok)status('#stF','Falha ao consultar o GloFAS: '+e.message,1)}}
+  catch(e){if(tok===S.tok)status('#stF','Falha ao consultar o GloFAS: '+e.message+'.',1,loadFlood)}}
 
 /* ---------- ONI: tentativa de atualização e colagem manual ---------- */
 function applyOni(m,src){const cur=ONI_LAST,nl=Math.max(...Object.keys(m).map(Number));if(nl<cur)return false;buildOni(m);try{localStorage.setItem('sent:oni',JSON.stringify(m))}catch{}renderKpis();if(S.mon&&S.tab==='enso')renderEnso();return true}
@@ -684,6 +718,8 @@ fetch('https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt').then(r=>r.ok?r
 
 /* ---------- início ---------- */
 let start;try{start=JSON.parse(localStorage.getItem('sent:loc')||'null')}catch{}
+{const qp=new URLSearchParams(location.search),la=parseFloat(qp.get('lat')),lo=parseFloat(qp.get('lon'));
+  if(isF(la)&&isF(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180)start={name:(qp.get('local')||'').slice(0,80)||`Ponto ${nf(la,2)}, ${nf(lo,2)}`,lat:la,lon:lo,admin:(qp.get('uf')||'').slice(0,80)}}
 setLocation(start&&isF(start.lat)?start:PRESETS[0]);
 const h=location.hash.slice(1);if(['amanha','enso','regioes','sismos','rios','metodo'].includes(h))openTab(h);
 }
