@@ -201,9 +201,9 @@ footer{color:var(--mut);font-size:13px}
 
 <section id="tab-rios" class="tab band" hidden><div class="wrap">
   <div class="st" id="stF"></div>
-  <p class="lead" id="fLead">Vazão simulada pelo GloFAS (Copernicus) na célula de rio mais próxima, com previsão por ensemble para 60 dias e limiares tirados da própria série histórica desde 1984.</p>
+  <p class="lead" id="fLead">Vazão simulada pelo GloFAS (Copernicus) na célula de rio mais próxima, com previsão por ensemble para 60 dias e limiares tirados da própria série histórica disponível (GloFAS na Open-Meteo: desde 1997).</p>
   <div class="kpis" id="fK" style="margin-bottom:16px"></div>
-  <div class="card"><h4>Vazão: últimos 30 dias e previsão</h4><div class="fig h340"><canvas id="cF"></canvas></div><p class="note">Faixa sombreada: mínimo a máximo dos membros do ensemble. Limiares de retorno estimados empiricamente pelas máximas anuais (1984 em diante). Pontos fora de rios de porte médio ou grande dão vazões irrelevantes: clique sobre o rio no mapa.</p></div>
+  <div class="card"><h4>Vazão: últimos 30 dias e previsão</h4><div class="fig h340"><canvas id="cF"></canvas></div><p class="note">Faixa sombreada: mínimo a máximo dos membros do ensemble. Limiares de retorno estimados empiricamente pelas máximas anuais (1997 em diante). Pontos fora de rios de porte médio ou grande dão vazões irrelevantes: clique sobre o rio no mapa.</p></div>
 </div></section>
 
 <section id="tab-metodo" class="tab band method" hidden><div class="wrap">
@@ -415,7 +415,9 @@ function ensembleDay(j,date){const H=j.hourly,idx=[];H.time.forEach((t,i)=>{if(t
   const V=['precipitation','temperature_2m','wind_gusts_10m','cape'],mem={};
   for(const k of Object.keys(H)){if(k==='time')continue;const v=V.find(v=>k===v||k.startsWith(v+'_'));if(!v)continue;const id=k.slice(v.length)||'_ctl';(mem[id]||(mem[id]={}))[v]=idx.map(i=>H[k][i])}
   const ok=a=>a&&a.filter(isF).length>=Math.max(1,a.length*.8),vals=a=>a.filter(isF);
-  const M=Object.entries(mem).map(([id,r])=>({id,model:ENS_MODELS.find(m=>id.endsWith(m))||'icon_seamless',
+  /* sufixos da API: _ecmwf_ifs025_ensemble, _ncep_gefs025, _icon_seamless_eps; sem sufixo = consulta só ICON */
+  const modelOf=id=>/ecmwf/.test(id)?'ecmwf_ifs025':/gefs|gfs/.test(id)?'gfs025':'icon_seamless';
+  const M=Object.entries(mem).map(([id,r])=>({id,model:modelOf(id),
     p:ok(r.precipitation)?vals(r.precipitation).reduce((s,x)=>s+x,0):null,
     tx:ok(r.temperature_2m)?Math.max(...vals(r.temperature_2m)):null,tn:ok(r.temperature_2m)?Math.min(...vals(r.temperature_2m)):null,
     g:ok(r.wind_gusts_10m)?Math.max(...vals(r.wind_gusts_10m)):null,cape:ok(r.cape)?Math.max(...vals(r.cape)):null}));
@@ -558,7 +560,11 @@ function renderEnso(){const mon=S.mon;if(!mon)return;const kind=$('#selVar').val
     /* extremos */
     const D=S.daily,hy={};D.time.forEach((t,i)=>{const y=+t.slice(0,4),m=+t.slice(5,7),h=m>=9?y:y-1,r=hy[h]||(hy[h]={n:0,tot:0,d30:0,d50:0,mx:-1,md:''});const p=D.p[i];if(!isF(p))return;r.n++;r.tot+=p;if(p>=30)r.d30++;if(p>=50)r.d50++;if(p>r.mx){r.mx=p;r.md=t}});
     const full=Object.entries(hy).filter(([h,r])=>r.n>=360&&+h>=1950),anSet=new Set(an.map(a=>a.y)),oth=full.filter(([h])=>!anSet.has(+h)),totN=mean(full.filter(([h])=>+h>=1991&&+h<=2019).map(([,r])=>r.tot));
-    const row=(name,r,pk,partial)=>`<tr><td>${esc(name)}${partial?' <span class="pill p-N">em andamento</span>':''}</td><td class="n">${pk}</td><td class="n">${nf(r.tot,0)} mm</td><td class="n ${r.tot/totN<1?'neg':'pos'}">${nf(r.tot/totN*100,0)}%</td><td class="n">${nf(r.d30,0)}</td><td class="n">${nf(r.d50,0)}</td><td class="n">${nf(r.mx,0)} mm${r.md?' em '+r.md.split('-').reverse().join('/'):''}</td></tr>`;
+    /* ano em andamento: compara com a normal do mesmo trecho (1º de setembro até o último dia disponível), não com o ano inteiro */
+    const hOff=t=>{const y=+t.slice(0,4),m=+t.slice(5,7),h=m>=9?y:y-1;return[h,(Date.UTC(y,m-1,+t.slice(8,10))-Date.UTC(h,8,1))/864e5]};
+    let cut=-1;D.time.forEach((t,i)=>{const[h,o]=hOff(t);if(h===Y0&&isF(D.p[i]))cut=Math.max(cut,o)});
+    const pAcc={};D.time.forEach((t,i)=>{const[h,o]=hOff(t);if(h>=1991&&h<=2019&&o<=cut&&isF(D.p[i]))pAcc[h]=(pAcc[h]||0)+D.p[i]});const partN=mean(Object.values(pAcc));
+    const row=(name,r,pk,partial)=>{const nm=partial?partN:totN;return`<tr><td>${esc(name)}${partial?' <span class="pill p-N">em andamento</span>':''}</td><td class="n">${pk}</td><td class="n">${nf(r.tot,0)} mm</td><td class="n ${r.tot/nm<1?'neg':'pos'}">${nf(r.tot/nm*100,0)}%${partial?' do normal até a data':''}</td><td class="n">${nf(r.d30,0)}</td><td class="n">${nf(r.d50,0)}</td><td class="n">${nf(r.mx,0)} mm${r.md?' em '+r.md.split('-').reverse().join('/'):''}</td></tr>`};
     const avg=k=>mean(oth.map(([,r])=>r[k]));
     $('#tExt').innerHTML='<thead><tr><th>Ano (set a ago)</th><th class="n">Pico ONI</th><th class="n">Total</th><th class="n">% da normal</th><th class="n">Dias ≥ 30 mm</th><th class="n">Dias ≥ 50 mm</th><th class="n">Maior chuva diária</th></tr></thead><tbody>'+
       an.filter(a=>hy[a.y]&&hy[a.y].n>=360).map(a=>row(`${a.y}–${String(a.y+1).slice(2)}`,hy[a.y],sg(a.peak,2))).join('')+
@@ -635,11 +641,21 @@ async function loadQuakes(){if(!S.loc)return;const tok=S.tok,{lat,lon}=S.loc,rad
   catch(e){if(tok===S.tok)status('#stQ','Falha ao consultar a USGS: '+e.message,1)}}
 
 /* ---------- rios e cheias ---------- */
-async function loadFlood(){if(!S.loc)return;const tok=S.tok,{lat,lon}=S.loc;S.loaded.f=true;status('#stF','Consultando GloFAS (previsão e histórico desde 1984)...');
+/* GloFAS usa a célula de ~5 km mais próxima, que raramente cai no canal do rio. Se o ponto tem vazão desprezível,
+   procura a célula mais caudalosa num raio de ~11 km (grade 5 × 5, passo 0,05°). Um ponto já sobre um rio é mantido. */
+async function riverCell(lat,lon){const pts=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)pts.push([+(lat+i*.05).toFixed(3),+(lon+j*.05).toFixed(3)]);
+  let j=await getJSON(`https://flood-api.open-meteo.com/v1/flood?latitude=${pts.map(p=>p[0]).join(',')}&longitude=${pts.map(p=>p[1]).join(',')}&daily=river_discharge&past_days=30&forecast_days=1`,30000);
+  if(!Array.isArray(j))j=[j];const q=j.map(x=>mean(x?.daily?.river_discharge||[])??-1),c=q[12],b=q.indexOf(Math.max(...q));
+  return c<10&&q[b]>Math.max(10,c*10)?{lat:pts[b][0],lon:pts[b][1],moved:true}:{lat,lon,moved:false}}
+async function loadFlood(){if(!S.loc)return;const tok=S.tok;S.loaded.f=true;status('#stF','Procurando a célula de rio do GloFAS...');
+  let cell={lat:S.loc.lat,lon:S.loc.lon,moved:false};try{cell=await riverCell(cell.lat,cell.lon)}catch{}if(tok!==S.tok)return;const{lat,lon}=cell;
+  if(cell.moved&&map)L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#5b9cff',fillOpacity:.9}).bindTooltip('Célula de rio usada na aba Rios (GloFAS)').addTo(locLayer);
+  status('#stF','Consultando GloFAS (previsão e histórico desde 1997)...');
   const b=`https://flood-api.open-meteo.com/v1/flood?latitude=${lat}&longitude=${lon}`;
   try{const [fc,hi]=await Promise.all([getJSON(b+'&daily=river_discharge,river_discharge_mean,river_discharge_min,river_discharge_max&past_days=30&forecast_days=60'),
-      getJSON(b+`&daily=river_discharge&start_date=1984-01-01&end_date=${iso(new Date(Date.now()-60*864e5))}`,90000)]);
+      getJSON(b+`&daily=river_discharge&start_date=1997-01-01&end_date=${iso(new Date(Date.now()-60*864e5))}`,90000)]);
     if(tok!==S.tok)return;const H=hi.daily,Q=H.river_discharge,annual={};
+    if(!Q.some(isF)){$('#fK').innerHTML='';S.charts.cF?.destroy();delete S.charts.cF;status('#stF','O GloFAS não tem rio modelado neste ponto nem a até ~11 km dele. Clique sobre o canal de um rio de porte médio ou grande no mapa.',1);return}
     H.time.forEach((t,i)=>{const y=t.slice(0,4);if(isF(Q[i])){const a=annual[y]||(annual[y]={mx:-1,n:0});a.n++;if(Q[i]>a.mx)a.mx=Q[i]}});
     const am=Object.values(annual).filter(a=>a.n>=330).map(a=>a.mx),p50=quant(Q,.5),p95=quant(Q,.95),T2=quant(am,.5),T5=quant(am,.8),T10=quant(am,.9);
     let rec=-1,recD='';H.time.forEach((t,i)=>{if(isF(Q[i])&&Q[i]>rec){rec=Q[i];recD=t}});
@@ -657,7 +673,8 @@ async function loadFlood(){if(!S.loc)return;const tok=S.tok,{lat,lon}=S.loc;S.lo
       {label:'Controle',data:F.river_discharge,borderColor:'#eef1ff',borderWidth:1,pointRadius:0},
       line(T2,'Cheia de 2 anos','#f7e463'),line(T5,'Cheia de 5 anos','#e8452c')]},
       options:{interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{filter:it=>it.datasetIndex>1}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${nf(c.raw,1)} m³/s`}}},scales:{x:{ticks:{maxTicksLimit:12}},y:{title:{display:true,text:'m³/s'}}}}});
-    status('#stF',p50<1?'Atenção: vazão muito baixa neste ponto; provavelmente não está sobre um rio relevante. Clique sobre o canal do rio no mapa.':`GloFAS consultado. Histórico de ${am.length} anos completos.`,p50<1)}
+    const where=cell.moved?` Célula de rio mais caudalosa perto do local: ${nf(lat,2)}, ${nf(lon,2)} (marcador azul no mapa).`:'';
+    status('#stF',p50<1?'Atenção: vazão muito baixa neste ponto; provavelmente não está sobre um rio relevante. Clique sobre o canal do rio no mapa.':`GloFAS consultado. Histórico de ${am.length} anos completos (desde ${H.time.find((t,i)=>isF(Q[i]))?.slice(0,4)}).${where}`,p50<1)}
   catch(e){if(tok===S.tok)status('#stF','Falha ao consultar o GloFAS: '+e.message,1)}}
 
 /* ---------- ONI: tentativa de atualização e colagem manual ---------- */
