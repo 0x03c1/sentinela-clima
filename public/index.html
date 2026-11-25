@@ -110,10 +110,21 @@ textarea{width:100%;min-height:120px;background:#0a1230;color:var(--ink);border:
 .method p,.method li{max-width:82ch}
 .method h4{margin-top:18px}
 footer{color:var(--mut);font-size:13px}
+.picker{position:relative;display:flex;flex-direction:column;gap:4px;max-width:460px;font-size:13px;color:var(--mut);margin-bottom:12px}
+.picker .sugg{top:calc(100% + 4px)}
+.picker input{flex:none}
+.ctrls input[type=text]{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#0a1230;width:17em;max-width:100%}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 2px 2px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(79,193,198,.1);font-size:14px}
+.chip small{color:var(--mut)}
+.chip .x{min-height:34px;min-width:34px;padding:0;border-radius:99px;background:transparent;color:var(--ink);font-size:18px;line-height:1}
+.chip .x:hover{background:rgba(255,255,255,.1)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.quick button{min-height:34px;padding:2px 10px;font-size:14px}
+.outlook p{margin:0 0 8px;max-width:90ch}
 .leaflet-container{background:#0a1230;font-family:inherit}
 .leaflet-container .leaflet-control-attribution{background:rgba(10,18,48,.88);color:var(--mut)}
 .leaflet-container .leaflet-control-attribution a{color:var(--teal)}
-@media(pointer:coarse){.chips button,button.sm{min-height:44px}.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}}
+@media(pointer:coarse){.chips button,button.sm,.quick button,.chip .x{min-height:44px;min-width:44px}.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}}
 @media(max-width:900px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}#map{min-height:300px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut);white-space:normal;text-align:start}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -146,6 +157,7 @@ footer{color:var(--mut);font-size:13px}
   <button role="tab" data-tab="amanha" aria-selected="true">Amanhã</button>
   <button role="tab" data-tab="enso" aria-selected="false">El Niño e clima local</button>
   <button role="tab" data-tab="regioes" aria-selected="false">Comparar regiões</button>
+  <button role="tab" data-tab="anos" aria-selected="false">Clima por ano</button>
   <button role="tab" data-tab="sismos" aria-selected="false">Terremotos</button>
   <button role="tab" data-tab="rios" aria-selected="false">Rios e cheias</button>
   <button role="tab" data-tab="metodo" aria-selected="false">Fontes e método</button>
@@ -192,7 +204,7 @@ footer{color:var(--mut);font-size:13px}
 </div></section>
 
 <section id="tab-regioes" class="tab band" hidden><div class="wrap">
-  <p class="lead">Para cada local, a correlação entre o ONI e a chuva da estação escolhida (ERA5, 1979 em diante) e o desvio médio da chuva em anos de El Niño forte e de La Niña. Os locais são consultados um por vez, com pausa, para respeitar o limite gratuito da Open-Meteo; resultados ficam guardados no navegador por um mês.</p>
+  <p class="lead">Para cada local, a correlação entre o ONI e a chuva da estação escolhida (ERA5, 1979 em diante) e o que aconteceu com a chuva nos anos de El Niño forte e de La Niña. Com o ONI medido alguns meses antes, isso vira uma perspectiva para a próxima estação. Os locais são consultados um por vez, com pausa, para respeitar o limite gratuito da Open-Meteo; resultados ficam guardados no navegador por um mês.</p>
   <div class="ctrls">
     <label>Estação<select id="rgSeason"></select></label>
     <label>ONI medido antes (meses)<select id="rgLag"></select></label>
@@ -200,9 +212,33 @@ footer{color:var(--mut);font-size:13px}
     <button id="rgAdd" type="button" class="ghost">Adicionar local atual</button>
     <button id="rgReset" type="button" class="ghost">Restaurar lista padrão</button>
   </div>
+  <div class="picker" id="rgPick"><label for="rgQ">Adicionar cidade à comparação</label><input id="rgQ" type="search" placeholder="Ex.: Tacaratu, Garanhuns, Caruaru" autocomplete="off"><ul class="sugg" hidden></ul></div>
   <div class="st" id="stRg"></div>
+  <div class="card outlook" id="rgOut" aria-live="polite"></div>
   <div class="card"><div class="scroll"><table id="tRg" class="stack"></table></div></div>
   <div class="card"><h4>Correlação ONI × chuva por local</h4><div class="fig h360"><canvas id="cRg"></canvas></div><p class="note">Negativo (ocre): El Niño tende a secar. Positivo (verde-água): El Niño tende a molhar. Os locais também aparecem coloridos no mapa.</p></div>
+</div></section>
+
+<section id="tab-anos" class="tab band" hidden><div class="wrap">
+  <p class="lead">Como foi o clima de cada cidade ano a ano, de 1991 até o último mês completo: temperatura média, máximas, mínimas, calor extremo e chuva. Compare cidades e anos lado a lado, em valor absoluto ou como diferença para a normal 1991 a 2020. Fonte: reanálise ERA5 (grade de ~25 km), com a temperatura corrigida pela altitude de cada cidade.</p>
+  <div class="card">
+    <h4>Cidades comparadas</h4>
+    <div class="chips" id="hyChips"></div>
+    <div class="picker" id="hyPick" style="margin-top:12px"><label for="hyQ">Adicionar cidade</label><input id="hyQ" type="search" placeholder="Ex.: Tacaratu, Garanhuns, Caruaru" autocomplete="off"><ul class="sugg" hidden></ul></div>
+    <div class="quick" id="hyQuick"></div>
+  </div>
+  <div class="ctrls">
+    <label>Indicador<select id="hyVar">
+      <option value="tm">Temperatura média (°C)</option><option value="tx">Média das máximas (°C)</option><option value="tn">Média das mínimas (°C)</option>
+      <option value="txx">Maior máxima (°C)</option><option value="d35">Dias com máxima ≥ 35 °C</option><option value="p">Chuva total (mm)</option><option value="d30">Dias com chuva ≥ 30 mm</option>
+    </select></label>
+    <label>Mostrar<select id="hyMode"><option value="abs">Valor de cada ano</option><option value="anom">Diferença para a normal 1991 a 2020</option></select></label>
+    <label>Anos (ex.: 2000, 2005, 2016-2021)<input id="hyYears" type="text" inputmode="numeric" autocomplete="off"></label>
+  </div>
+  <div class="st" id="stHy"></div>
+  <div class="card"><h4 id="hHy">Ano a ano</h4><div class="fig h340"><canvas id="cHy"></canvas></div><p class="note">Trecho tracejado: liga anos não consecutivos (não há dados dos anos do meio na seleção).</p><p class="note" id="hyNote"></p></div>
+  <div class="card"><h4 id="hHyT">Tabela por ano</h4><div class="scroll"><table id="tHy"></table></div><p class="note">Anos marcados como parciais usam só os meses completos, comparados com a normal dos mesmos meses. ENOS: meses do ano em El Niño ou La Niña pela regra da NOAA (ONI); "Neutro" só quando o ano inteiro foi neutro.</p></div>
+  <div class="card"><h4 id="hHyM">Mês a mês</h4><div class="ctrls"><label>Cidade<select id="hyCity"></select></label></div><div class="fig h320"><canvas id="cHyM"></canvas></div><p class="note">Linha tracejada branca: normal 1991 a 2020. Mostra até 8 anos (os últimos da seleção) para o gráfico continuar legível.</p></div>
 </div></section>
 
 <section id="tab-sismos" class="tab band" hidden><div class="wrap">
@@ -230,6 +266,8 @@ footer{color:var(--mut);font-size:13px}
   <h4>Clima histórico e El Niño</h4>
   <p>Reanálise ERA5 (ECMWF/Copernicus) via Open-Meteo Archive API, diária desde 1950, modelo fixado em ERA5 para manter a série homogênea. Normal climatológica: 1991 a 2020 (padrão OMM). O ONI vem do NOAA Climate Prediction Center: média móvel de 3 meses da anomalia da temperatura do mar na região Niño 3.4. A classificação de El Niño e La Niña segue a regra da NOAA (5 trimestres consecutivos além de ±0,5 °C).</p>
   <p>A perspectiva por análogos mostra o que aconteceu no local nos anos com eventos de intensidade parecida. É uma amostra pequena (cerca de 10 El Niños fortes desde 1950): use como indicação de tendência, nunca como previsão determinística. Correlação não é causa, e outros fatores (Atlântico tropical, dipolo do Atlântico, MJO) também pesam muito, sobretudo no Nordeste.</p>
+  <h4>Clima por ano</h4>
+  <p>ERA5 diário desde 1991 (chuva, temperatura média, máxima e mínima), agregado por mês e por ano. A normal é a média 1991 a 2020. A Open-Meteo corrige a temperatura pela altitude do ponto, mas a chuva vem da célula de ~25 km: cidades vizinhas, como Petrolândia e Tacaratu, podem ter a mesma chuva e temperaturas diferentes. Cada cidade nova consome bastante da cota gratuita; por isso são consultadas uma por minuto e guardadas no navegador por um mês.</p>
   <h4>Terremotos e cheias</h4>
   <p>USGS FDSN Event API (contagens desde 1973 e eventos recentes). Probabilidade: 1 − e<sup>−λt</sup>, com λ = eventos por ano. Cheias: GloFAS v4 via Open-Meteo Flood API, resolução de cerca de 5 km.</p>
   <h4>Avisos oficiais</h4>
@@ -265,11 +303,13 @@ function pearson(x,y){let n=0,sx=0,sy=0,sxx=0,syy=0,sxy=0;for(let i=0;i<x.length
   if(n<8)return{r:null,n};const vx=sxx-sx*sx/n,vy=syy-sy*sy/n;if(vx<=0||vy<=0)return{r:null,n};
   const r=(sxy-sx*sy/n)/Math.sqrt(vx*vy),t=Math.abs(r)*Math.sqrt((n-2)/Math.max(1e-9,1-r*r));
   return{r,n,p:2*(1-normCdf(t)),slope:(sxy-sx*sy/n)/vx,ix:sy/n-((sxy-sx*sy/n)/vx)*sx/n}}
-class LimitErr extends Error{}
+/* kind: minute (vale esperar ~1 min), hour ou day (esperar não adianta; cota do IP esgotada) */
+class LimitErr extends Error{constructor(m,kind){super(m);this.kind=kind}}
 async function getJSON(url,ms=60000){let t;const timeout=new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('tempo esgotado')),ms)});
   try{const r=await Promise.race([fetch(url),timeout]);const tx=await Promise.race([r.text(),timeout]);let j;
     try{j=JSON.parse(tx)}catch{throw new Error('resposta inválida do servidor (HTTP '+r.status+')')}
-    if(r.status===429||/limit exceeded/i.test(j.reason||''))throw new LimitErr('limite gratuito da Open-Meteo atingido; aguarde um minuto e tente de novo');
+    if(r.status===429||/limit exceeded/i.test(j.reason||'')){const kind=/hourly/i.test(j.reason||'')?'hour':/daily/i.test(j.reason||'')?'day':'minute';
+      throw new LimitErr(kind==='hour'?'limite por hora da Open-Meteo atingido para este endereço de internet; tente de novo na próxima hora':kind==='day'?'limite diário da Open-Meteo atingido para este endereço de internet; tente de novo amanhã':'limite por minuto da Open-Meteo atingido; aguarde um minuto e tente de novo',kind)}
     if(!r.ok||j.error)throw new Error(j.reason||('HTTP '+r.status));return j}
   catch(e){if(e.name==='AbortError')throw new Error('tempo esgotado');throw e}finally{clearTimeout(t)}}
 const pick=(o,v)=>{const k=Object.keys(o).find(k=>k===v||k.startsWith(v+'_'));return k?o[k]:[]};
@@ -375,7 +415,7 @@ if(window.Chart){Chart.defaults.locale='pt-BR';Chart.defaults.color='#b9c3ee';Ch
 function mk(id,cfg){if(!window.Chart)return;S.charts[id]?.destroy();const cv=document.getElementById(id);S.charts[id]=new Chart(cv,cfg);
   const h=cv.closest('.card')?.querySelector('h4')?.textContent;cv.setAttribute('role','img');cv.setAttribute('aria-label','Gráfico: '+(h||id)+'. Os números principais também aparecem no texto e nas tabelas da seção.')}
 const PRESETS=[['Recife',-8.05,-34.88,'PE'],['Petrolândia',-9.07,-38.30,'PE'],['Paulo Afonso',-9.41,-38.21,'BA'],['Tacaratu',-9.10,-38.15,'PE'],['Petrolina',-9.39,-40.50,'PE'],['Fortaleza',-3.72,-38.54,'CE'],['Manaus',-3.12,-60.02,'AM'],['São Paulo',-23.55,-46.63,'SP'],['Porto Alegre',-30.03,-51.23,'RS']].map(([name,lat,lon,admin])=>({name,lat,lon,admin}));
-const RG_DEFAULT=[['Manaus',-3.12,-60.02],['Belém',-1.46,-48.49],['Fortaleza',-3.72,-38.54],['Natal',-5.79,-35.21],['Recife',-8.05,-34.88],['Petrolina',-9.39,-40.50],['Paulo Afonso',-9.41,-38.21],['Salvador',-12.97,-38.50],['Brasília',-15.79,-47.88],['Belo Horizonte',-19.92,-43.94],['São Paulo',-23.55,-46.63],['Curitiba',-25.43,-49.27],['Porto Alegre',-30.03,-51.23]].map(([name,lat,lon])=>({name,lat,lon}));
+const RG_DEFAULT=[['Manaus',-3.12,-60.02],['Belém',-1.46,-48.49],['Fortaleza',-3.72,-38.54],['Natal',-5.79,-35.21],['Recife',-8.05,-34.88],['Petrolina',-9.39,-40.50],['Paulo Afonso',-9.41,-38.21],['Petrolândia',-9.07,-38.30],['Tacaratu',-9.10,-38.15],['Salvador',-12.97,-38.50],['Brasília',-15.79,-47.88],['Belo Horizonte',-19.92,-43.94],['São Paulo',-23.55,-46.63],['Curitiba',-25.43,-49.27],['Porto Alegre',-30.03,-51.23]].map(([name,lat,lon])=>({name,lat,lon}));
 
 /* ---------- mapa ---------- */
 let map,locLayer,qLayer,rgLayer;
@@ -387,6 +427,18 @@ else $('#map').innerHTML='<p class="note" style="padding:16px">Mapa indisponíve
 
 /* ---------- busca ---------- */
 async function geocode(q){const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=pt&format=json`,15000);return j.results||[]}
+/* busca de cidade reaproveitável (comparação de regiões e clima por ano), sem trocar o local principal */
+function cityPicker(wrap,onPick){const inp=wrap.querySelector('input'),ul=wrap.querySelector('.sugg');let t,r=[];
+  const show=async q=>{if(q.length<3){ul.hidden=true;return}
+    try{r=await geocode(q);ul.innerHTML=r.length?r.map((x,i)=>`<li><button type="button" data-i="${i}">${esc(x.name)}${x.admin1?', '+esc(x.admin1):''} · ${esc(x.country||'')}</button></li>`).join(''):'<li class="note" style="padding:8px">Nenhum local encontrado.</li>';ul.hidden=false;
+      ul.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=r[+b.dataset.i];ul.hidden=true;inp.value='';inp.focus();onPick({name:x.name,lat:+(+x.latitude).toFixed(3),lon:+(+x.longitude).toFixed(3),admin:x.admin1||''})})}
+    catch(e){ul.innerHTML=`<li class="note" style="padding:8px">Busca falhou: ${esc(e.message)}</li>`;ul.hidden=false}};
+  inp.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>show(inp.value.trim()),350)});
+  wrap.addEventListener('keydown',e=>{const bs=[...ul.querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+    if(e.key==='Enter'&&e.target===inp){e.preventDefault();show(inp.value.trim())}
+    else if(e.key==='Escape'&&!ul.hidden){ul.hidden=true;inp.focus();e.preventDefault()}
+    else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!ul.hidden&&bs.length){e.preventDefault();const n=e.key==='ArrowDown'?(i<0?0:Math.min(i+1,bs.length-1)):i-1;n<0?inp.focus():bs[n].focus()}});
+  document.addEventListener('click',e=>{if(!wrap.contains(e.target))ul.hidden=true})}
 let gT;
 async function showSugg(q){const ul=$('#sugg');if(q.length<3){ul.hidden=true;return}
   try{const r=await geocode(q);ul.innerHTML=r.length?r.map((x,i)=>`<li><button type="button" data-i="${i}">${esc(x.name)}${x.admin1?', '+esc(x.admin1):''} · ${esc(x.country||'')}</button></li>`).join(''):'<li class="note" style="padding:8px">Nenhum local encontrado.</li>';
@@ -412,7 +464,7 @@ $('#tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(document.activeEl
 document.querySelectorAll('.st').forEach(e=>e.setAttribute('role','status'));
 function openTab(t){S.tab=t;TABS.forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on){const nv=$('#tabs'),l=b.offsetLeft,r=l+b.offsetWidth;if(l<nv.scrollLeft)nv.scrollLeft=l-16;else if(r>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=r-nv.clientWidth+16}});
   document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='tab-'+t);
-  if(t==='sismos'&&!S.loaded.q)loadQuakes();if(t==='rios'&&!S.loaded.f)loadFlood();if(t==='enso'&&S.mon)renderEnso();if(t==='regioes')renderRg();
+  if(t==='sismos'&&!S.loaded.q)loadQuakes();if(t==='rios'&&!S.loaded.f)loadFlood();if(t==='enso'&&S.mon)renderEnso();if(t==='regioes')renderRg();if(t==='anos')openHy();
   try{history.replaceState(null,'','#'+t)}catch{}}
 
 /* ---------- local ---------- */
@@ -629,31 +681,134 @@ let RG;try{RG=JSON.parse(localStorage.getItem('sent:rglist')||'null')}catch{}if(
 const saveRg=()=>{try{localStorage.setItem('sent:rglist',JSON.stringify(RG))}catch{}};
 const rgRes=new Map();let rgBusy=false;
 async function rgMonthly(loc){const key=`sent:rg1:${(+loc.lat).toFixed(2)},${(+loc.lon).toFixed(2)}`,stamp=new Date().toISOString().slice(0,7);
-  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.s===stamp)return{P:c.P,cached:true}}catch{}
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.s===stamp&&c.cell)return{P:c.P,cell:c.cell,cached:true}}catch{}
   const end=iso(new Date(Date.now()-7*864e5)),u=`https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=1979-01-01&end_date=${end}&daily=precipitation_sum&models=era5&timezone=auto`;
-  let j;try{j=await getJSON(u,90000)}catch(e){if(!(e instanceof LimitErr))throw e;status('#stRg','Limite por minuto da Open-Meteo atingido; aguardando 65 s para continuar...');await sleep(65000);j=await getJSON(u,90000)}
-  const P=monthly({time:j.daily.time,p:pick(j.daily,'precipitation_sum')}).P;try{localStorage.setItem(key,JSON.stringify({s:stamp,P}))}catch{}return{P,cached:false}}
+  let j;try{j=await getJSON(u,90000)}catch(e){if(!(e instanceof LimitErr)||e.kind!=='minute')throw e;status('#stRg','Limite por minuto da Open-Meteo atingido; aguardando 65 s para continuar...');await sleep(65000);j=await getJSON(u,90000)}
+  const P=monthly({time:j.daily.time,p:pick(j.daily,'precipitation_sum')}).P,cell=[j.latitude,j.longitude];try{localStorage.setItem(key,JSON.stringify({s:stamp,P,cell}))}catch{}return{P,cell,cached:false}}
 function rgMetrics(P,m,lag){const{A}=anom({P},'P',true);const c=pearson(...(()=>{const x=[],y=[];for(let yr=1979;yr<=2030;yr++){const k=yr*12+m;if(A[k]&&isF(ONI[k-lag])){x.push(ONI[k-lag]);y.push(A[k].a)}}return[x,y]})());
-  const g=compMonths(A,lag,'P')[m];return{r:c.r,p:c.p,n:c.n,ens:mean(g.ENs),nEns:g.ENs.length,ln:mean(g.LN),nLn:g.LN.length}}
+  const g=compMonths(A,lag,'P')[m];return{r:c.r,p:c.p,n:c.n,ens:mean(g.ENs),nEns:g.ENs.length,ensLow:g.ENs.filter(x=>x<0).length,ln:mean(g.LN),nLn:g.LN.length,lnLow:g.LN.filter(x=>x<0).length}}
 const rColor=r=>{if(!isF(r))return'#56608f';const t=Math.max(-1,Math.min(1,r/0.7));return t<0?`rgb(${Math.round(141+(217-141)*-t)},${Math.round(151+(164-151)*-t)},${Math.round(196+(65-196)*-t)})`:`rgb(${Math.round(141+(79-141)*t)},${Math.round(151+(193-151)*t)},${Math.round(196+(198-196)*t)})`};
-function renderRg(){const m=+$('#rgSeason').value,lag=+$('#rgLag').value;const rows=RG.map((l,i)=>{const P=rgRes.get(l.lat+','+l.lon);return{l,i,mt:P?rgMetrics(P,m,lag):null}});
+/* perspectiva: o ONI mais recente, com `lag` meses de antecedência, aponta para a estação centrada em ONI_LAST + lag */
+const rgTarget=lag=>ONI_LAST+lag;
+const seasSpan=k=>`${MES[(k-1)%12]}/${Math.floor((k-1)/12)} a ${MES[(k+1)%12]}/${Math.floor((k+1)/12)}`;
+function renderRgOutlook(m,lag){const k=rgTarget(lag),v=ONI[ONI_LAST],ph=PHASE[ONI_LAST],strong=ph==='EN'&&v>=1.5,col=ph==='EN'?(strong?'El Niño forte':'El Niño'):ph==='LN'?'La Niña':null;
+  const st=ph==='N'?'neutro':phaseName(ph)+' '+strength(v);
+  let h=`<h4>Perspectiva para a próxima estação</h4><p>O ONI mais recente é ${esc(oniLab(ONI_LAST))}: ${sg(v,2)} °C (${esc(st)}). `;
+  if(!lag)h+='Com defasagem 0, a tabela mostra a relação simultânea, não uma perspectiva. Escolha 1 a 6 meses de antecedência para olhar para frente.</p>';
+  else if(k%12!==m)h+=`Com ${lag} ${lag>1?'meses':'mês'} de antecedência, ele aponta para <b>${esc(seasLab(k%12))} (${esc(seasSpan(k))})</b>, mas a estação escolhida é outra.</p>`;
+  else h+=`Com ${lag} ${lag>1?'meses':'mês'} de antecedência, ele aponta para <b>${esc(seasLab(m))} (${esc(seasSpan(k))})</b>. ${col?`Na tabela, a coluna <b>${col==='El Niño'?'El Niño forte':esc(col)}</b> mostra o que aconteceu com a chuva dessa estação em anos parecidos com o atual: é a perspectiva de cada cidade. Correlação significativa (p &lt; 0,05) indica sinal mais confiável.`:'Com ENOS neutro, o ONI quase não ajuda a prever a chuva dessa estação.'} É tendência estatística, não previsão do tempo.</p>`;
+  if(lag&&k%12!==m)h+=`<button type="button" class="ghost sm" id="rgGo">Ver ${esc(seasLab(k%12))}</button>`;
+  $('#rgOut').innerHTML=h;$('#rgGo')?.addEventListener('click',()=>{$('#rgSeason').value=String(k%12);renderRg()})}
+function renderRg(){const m=+$('#rgSeason').value,lag=+$('#rgLag').value;renderRgOutlook(m,lag);const rows=RG.map((l,i)=>{const R=rgRes.get(l.lat+','+l.lon);return{l,i,cell:R?.cell,mt:R?rgMetrics(R.P,m,lag):null}});
+  const cellOwner=new Map(),same=new Map();rows.forEach(({l,cell})=>{if(!cell)return;const ck=cell.join(',');if(cellOwner.has(ck))same.set(l,cellOwner.get(ck));else cellOwner.set(ck,l.name)});
   const sorted=rows.slice().sort((a,b)=>(a.mt?.r??9)-(b.mt?.r??9));
-  $('#tRg').innerHTML=`<thead><tr><th>Local</th><th class="n">r (ONI × chuva ${seasLab(m)})</th><th class="n">El Niño forte</th><th class="n">La Niña</th><th class="n">Significância</th><th></th></tr></thead><tbody>`+
-    sorted.map(({l,i,mt})=>`<tr><td>${esc(l.name)}</td><td class="n" style="color:${mt&&isF(mt.r)?rColor(mt.r):'var(--mut)'}">${mt?nf(mt.r,2):'–'}</td><td class="n ${mt?.ens<0?'neg':'pos'}">${mt&&isF(mt.ens)?sg(mt.ens,0)+'% (n='+mt.nEns+')':'–'}</td><td class="n ${mt?.ln<0?'neg':'pos'}">${mt&&isF(mt.ln)?sg(mt.ln,0)+'% (n='+mt.nLn+')':'–'}</td><td class="n">${mt&&isF(mt.p)?(mt.p<.05?'p < 0,05':'não significativa'):'–'}</td><td><button type="button" class="ghost sm" data-rm="${i}" aria-label="Remover ${esc(l.name)}">Remover</button></td></tr>`).join('')+'</tbody>';
+  $('#tRg').innerHTML=`<thead><tr><th>Local</th><th class="n">r (ONI × chuva ${seasLab(m)})</th><th class="n">El Niño forte (média · anos abaixo do normal)</th><th class="n">La Niña (média · anos abaixo do normal)</th><th class="n">Significância</th><th></th></tr></thead><tbody>`+
+    sorted.map(({l,i,mt})=>`<tr><td>${esc(l.name)}${same.has(l)?`<br><small class="note">mesma célula de chuva do ERA5 que ${esc(same.get(l))}</small>`:''}</td><td class="n" style="color:${mt&&isF(mt.r)?rColor(mt.r):'var(--mut)'}">${mt?nf(mt.r,2):'–'}</td><td class="n ${mt?.ens<0?'neg':'pos'}">${mt&&isF(mt.ens)?sg(mt.ens,0)+'% · '+mt.ensLow+' de '+mt.nEns+' abaixo':'–'}</td><td class="n ${mt?.ln<0?'neg':'pos'}">${mt&&isF(mt.ln)?sg(mt.ln,0)+'% · '+mt.lnLow+' de '+mt.nLn+' abaixo':'–'}</td><td class="n">${mt&&isF(mt.p)?(mt.p<.05?'p < 0,05':'não significativa'):'–'}</td><td><button type="button" class="ghost sm" data-rm="${i}" aria-label="Remover ${esc(l.name)}">Remover</button></td></tr>`).join('')+'</tbody>';
   stackLabels($('#tRg'));$('#tRg').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{RG.splice(+b.dataset.rm,1);saveRg();renderRg()});
   const done=sorted.filter(x=>x.mt&&isF(x.mt.r));
   if(done.length)mk('cRg',{type:'bar',data:{labels:done.map(x=>x.l.name),datasets:[{label:'r',data:done.map(x=>x.mt.r),backgroundColor:done.map(x=>rColor(x.mt.r)),borderRadius:3}]},
     options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const x=done[c.dataIndex].mt;return`r = ${nf(x.r,2)}; El Niño forte ${sg(x.ens,0)}%; La Niña ${sg(x.ln,0)}%`}}}},scales:{x:{min:-1,max:1,title:{display:true,text:`correlação ONI × chuva em ${seasLab(m)}`}}}}});
   if(map){rgLayer.clearLayers();rows.forEach(({l,mt})=>{if(!mt)return;L.circleMarker([l.lat,l.lon],{radius:8,color:'#0b1433',weight:1.5,fillColor:rColor(mt.r),fillOpacity:.95}).bindTooltip(`${esc(l.name)}: r = ${nf(mt.r,2)}`).addTo(rgLayer)})}}
 $('#rgSeason').onchange=$('#rgLag').onchange=renderRg;
-$('#rgAdd').onclick=()=>{if(!S.loc)return;const l={name:S.loc.name,lat:+(+S.loc.lat).toFixed(3),lon:+(+S.loc.lon).toFixed(3)};if(!RG.some(x=>x.lat===l.lat&&x.lon===l.lon)){RG.push(l);saveRg()}renderRg()};
+$('#rgAdd').onclick=()=>{if(S.loc)addRg({name:S.loc.name,lat:+(+S.loc.lat).toFixed(3),lon:+(+S.loc.lon).toFixed(3)})};
 $('#rgReset').onclick=()=>{RG=RG_DEFAULT.slice();saveRg();renderRg()};
 $('#rgRun').onclick=async()=>{if(rgBusy)return;rgBusy=true;$('#rgRun').disabled=true;
   try{for(let i=0;i<RG.length;i++){const l=RG[i],key=l.lat+','+l.lon;if(rgRes.has(key))continue;status('#stRg',`Consultando ${l.name} (${i+1} de ${RG.length})...`);
-      try{const r=await rgMonthly(l);rgRes.set(key,r.P);renderRg();if(!r.cached&&i<RG.length-1)await sleep(15000)}catch(e){status('#stRg',`${l.name}: ${e.message}`,1);await sleep(2000)}}
+      try{const r=await rgMonthly(l);rgRes.set(key,{P:r.P,cell:r.cell});renderRg();if(!r.cached&&i<RG.length-1)await sleep(15000)}catch(e){status('#stRg',`${l.name}: ${e.message}.`,1);if(e instanceof LimitErr)return;await sleep(2000)}}
     status('#stRg',`Pronto: ${[...rgRes.keys()].length} locais calculados.`)}finally{rgBusy=false;$('#rgRun').disabled=false}};
-RG.forEach(l=>{try{const c=JSON.parse(localStorage.getItem(`sent:rg1:${(+l.lat).toFixed(2)},${(+l.lon).toFixed(2)}`)||'null');if(c)rgRes.set(l.lat+','+l.lon,c.P)}catch{}});
-$('#rgSeason').value='0';
+RG.forEach(l=>{try{const c=JSON.parse(localStorage.getItem(`sent:rg1:${(+l.lat).toFixed(2)},${(+l.lon).toFixed(2)}`)||'null');if(c)rgRes.set(l.lat+','+l.lon,{P:c.P,cell:c.cell})}catch{}});
+/* padrão: 3 meses de antecedência e a estação para a qual o ONI atual aponta */
+$('#rgLag').value='3';$('#rgSeason').value=String(rgTarget(3)%12);
+cityPicker($('#rgPick'),l=>addRg(l));
+const addRg=l=>{if(RG.some(x=>x.lat===l.lat&&x.lon===l.lon)){status('#stRg',`${l.name} já está na lista.`);return}RG.push({name:l.name,lat:l.lat,lon:l.lon});saveRg();renderRg();status('#stRg',`${l.name} adicionada. Clique em Calcular para consultar os dados.`)};
+
+/* ---------- clima por ano: ERA5 diário desde 1991, várias cidades ---------- */
+/* Cada cidade custa ~370 chamadas ponderadas (4 variáveis × ~13 mil dias): uma cidade por minuto, cache mensal (sent:hy1:*) só com agregados mensais. */
+const HY_COLORS=['#4fc1c6','#f7e463','#ff7a5c','#5b9cff','#57c785','#f59f4a','#c792ea','#eef1ff'];
+/* i = posição no vetor mensal [chuva, Tméd, Tmáx média, Tmín média, maior máx, menor mín, dias Tmáx ≥ 35, dias chuva ≥ 30, dias válidos] */
+const HY_VARS={tm:{lab:'Temperatura média',u:'°C',i:1,agg:'mean',d:1,temp:1},tx:{lab:'Média das máximas',u:'°C',i:2,agg:'mean',d:1,temp:1},tn:{lab:'Média das mínimas',u:'°C',i:3,agg:'mean',d:1,temp:1},
+  txx:{lab:'Maior máxima',u:'°C',i:4,agg:'max',d:1,temp:1},d35:{lab:'Dias com máxima ≥ 35 °C',u:'dias',i:6,agg:'sum',d:0,temp:1},p:{lab:'Chuva total',u:'mm',i:0,agg:'sum',d:0},d30:{lab:'Dias com chuva ≥ 30 mm',u:'dias',i:7,agg:'sum',d:0}};
+let HY;try{HY=JSON.parse(localStorage.getItem('sent:hylist')||'null')}catch{}if(!Array.isArray(HY))HY=[];
+const saveHy=()=>{try{localStorage.setItem('sent:hylist',JSON.stringify(HY))}catch{}};
+const hyKey=l=>`sent:hy1:${(+l.lat).toFixed(2)},${(+l.lon).toFixed(2)}`,hyStamp=()=>new Date().toISOString().slice(0,7);
+const hyRes=new Map();let hyBusy=false;
+HY.forEach(l=>{try{const c=JSON.parse(localStorage.getItem(hyKey(l))||'null');if(c&&c.M)hyRes.set(hyKey(l),c)}catch{}});
+function hyMonthly(j){const D=j.daily,P=pick(D,'precipitation_sum'),TM=pick(D,'temperature_2m_mean'),TX=pick(D,'temperature_2m_max'),TN=pick(D,'temperature_2m_min'),M={};
+  D.time.forEach((t,i)=>{if(![P[i],TM[i],TX[i],TN[i]].every(isF))return;const k=(+t.slice(0,4))*12+(+t.slice(5,7))-1,a=M[k]||(M[k]=[0,0,0,0,-99,99,0,0,0]);
+    a[0]+=P[i];a[1]+=TM[i];a[2]+=TX[i];a[3]+=TN[i];a[4]=Math.max(a[4],TX[i]);a[5]=Math.min(a[5],TN[i]);if(TX[i]>=35)a[6]++;if(P[i]>=30)a[7]++;a[8]++});
+  for(const k in M){const a=M[k];a[1]/=a[8];a[2]/=a[8];a[3]/=a[8];M[k]=a.map(x=>Math.round(x*100)/100)}return M}
+async function hyWait(sec,msg){for(let s=sec;s>0;s--){status('#stHy',`${msg} em ${s} s...`);await sleep(1000)}}
+async function hyFetch(l){const end=iso(new Date(Date.now()-7*864e5)),
+  u=`https://archive-api.open-meteo.com/v1/archive?latitude=${l.lat}&longitude=${l.lon}&start_date=1991-01-01&end_date=${end}&daily=precipitation_sum,temperature_2m_mean,temperature_2m_max,temperature_2m_min&models=era5&timezone=auto`;
+  let j;try{j=await getJSON(u,120000)}catch(e){if(!(e instanceof LimitErr)||e.kind!=='minute')throw e;await hyWait(65,`Limite por minuto da Open-Meteo atingido; nova tentativa para ${l.name}`);j=await getJSON(u,120000)}
+  const c={s:hyStamp(),end,cell:[j.latitude,j.longitude],elev:j.elevation,M:hyMonthly(j)};try{localStorage.setItem(hyKey(l),JSON.stringify(c))}catch{}hyRes.set(hyKey(l),c);return c}
+async function hyLoadAll(){if(hyBusy)return;hyBusy=true;
+  try{let fetched=0;for(let i=0;i<HY.length;i++){const l=HY[i],c=hyRes.get(hyKey(l));if(c&&c.s===hyStamp())continue;
+      if(fetched)await hyWait(60,`Pausa para o limite gratuito da Open-Meteo; ${l.name} será consultada`);
+      status('#stHy',`Consultando ${l.name} (${i+1} de ${HY.length}): ERA5 diário desde 1991...`);
+      try{await hyFetch(l);fetched++;renderHy()}catch(e){status('#stHy',`${l.name}: ${e.message}.`,1,()=>hyLoadAll());return}}
+    status('#stHy',HY.length?`Pronto: ${HY.length} ${HY.length>1?'cidades':'cidade'}. Os dados ficam guardados neste navegador por um mês.`:'Adicione uma cidade para começar.')}
+  finally{hyBusy=false}}
+/* anos digitados: "2000, 2005, 2016-2021", "2016 a 2021" */
+function hyYears(){const now=new Date().getFullYear(),ys=new Set();
+  ($('#hyYears').value||'').replace(/(\d{4})\s*(?:-|–|—|a|até)\s*(\d{4})/g,'$1-$2').split(/[,;\s]+/).forEach(t=>{const m=t.match(/^(\d{4})(?:-(\d{4}))?$/);if(!m)return;let a=+m[1],b=+(m[2]||m[1]);if(a>b)[a,b]=[b,a];for(let y=Math.max(1991,a);y<=Math.min(now,b);y++)ys.add(y)});
+  return[...ys].sort((a,b)=>a-b).slice(-60)}
+const hyFull=(C,k)=>{const x=C.M[k];return x&&x[8]>=new Date(Math.floor(k/12),k%12+1,0).getDate()*.9?x:null};
+const hyCompleteMonths=(C,y)=>[...Array(12).keys()].filter(m=>hyFull(C,y*12+m));
+function hyAgg(C,y,ms,v){const V=HY_VARS[v],xs=ms.map(m=>hyFull(C,y*12+m));if(!xs.length||xs.some(x=>!x))return null;
+  if(V.agg==='mean'){const n=xs.reduce((s,x)=>s+x[8],0);return xs.reduce((s,x)=>s+x[V.i]*x[8],0)/n}
+  if(V.agg==='max')return Math.max(...xs.map(x=>x[V.i]));return xs.reduce((s,x)=>s+x[V.i],0)}
+/* valor do ano e normal 1991–2020 dos mesmos meses (ano parcial compara só com os meses que já terminaram) */
+function hyVal(C,y,v,mode){const ms=hyCompleteMonths(C,y);if(!ms.length)return null;const val=hyAgg(C,y,ms,v);if(!isF(val))return null;
+  const norm=mean([...Array(30)].map((_,i)=>hyAgg(C,1991+i,ms,v))),o={val,norm,partial:ms.length<12,last:ms[ms.length-1]};
+  o.v=mode!=='anom'?val:v==='p'?(norm>0?(val/norm-1)*100:null):(isF(norm)?val-norm:null);return o}
+/* fases do ENOS no ano, em trechos: 2016 = El Niño (jan–mai); neutro só aparece se o ano todo for neutro */
+function hyPhase(y){const seg=[],o=[];for(let m=0;m<12;m++){const k=y*12+m,ph=PHASE[k];if(!ph)continue;o.push(ONI[k]);const L=seg[seg.length-1];if(L&&L.ph===ph&&L.b===m-1)L.b=m;else seg.push({ph,a:m,b:m})}
+  if(!o.length)return null;const act=seg.filter(x=>x.ph!=='N');return{seg:act.length?act:seg,oni:mean(o),txt:(act.length?act:seg).map(x=>phaseName(x.ph)+(x.a===0&&x.b===11?'':` (${MES[x.a]}${x.b>x.a?'–'+MES[x.b]:''})`)).join(', ')}}
+function openHy(){if(!HY.length&&S.loc){HY.push({name:S.loc.name,lat:+(+S.loc.lat).toFixed(3),lon:+(+S.loc.lon).toFixed(3),admin:S.loc.admin||''});saveHy()}renderHy();hyLoadAll()}
+function addHy(l){if(HY.some(x=>x.lat===l.lat&&x.lon===l.lon)){status('#stHy',`${l.name} já está na comparação.`);return}
+  if(HY.length>=8){status('#stHy','Limite de 8 cidades na comparação: remova uma para adicionar outra.',1);return}
+  HY.push({name:l.name,lat:l.lat,lon:l.lon,admin:l.admin||''});saveHy();renderHy();hyLoadAll()}
+function renderHy(){const v=$('#hyVar').value,mode=$('#hyMode').value,V=HY_VARS[v],ys=hyYears(),anomP=mode==='anom'&&v==='p',unit=anomP?'%':V.u,dd=anomP?0:V.d;
+  const fmt=x=>!isF(x)?'–':(mode==='anom'?sg(x,dd):nf(x,dd))+(unit==='dias'?'':' '+unit).replace(' %','%');
+  const cls=x=>mode!=='anom'||!isF(x)||Math.abs(x)<1e-9?'':V.temp?(x>0?'hot':'cold'):(x>0?'pos':'neg');
+  $('#hyChips').innerHTML=HY.length?HY.map((l,i)=>`<span class="chip">${esc(l.name)}${l.admin?` <small>${esc(l.admin)}</small>`:''}<button type="button" class="x" data-i="${i}" aria-label="Remover ${esc(l.name)} da comparação">×</button></span>`).join(''):'<span class="note">Nenhuma cidade ainda: adicione abaixo.</span>';
+  $('#hyChips').querySelectorAll('.x').forEach(b=>b.onclick=()=>{HY.splice(+b.dataset.i,1);saveHy();renderHy()});
+  const sugg=[...(S.loc?[{name:S.loc.name,lat:+(+S.loc.lat).toFixed(3),lon:+(+S.loc.lon).toFixed(3),admin:S.loc.admin||''}]:[]),...PRESETS.map(p=>({name:p.name,lat:p.lat,lon:p.lon,admin:p.admin}))]
+    .filter((l,i,a)=>!HY.some(x=>Math.abs(x.lat-l.lat)<.01&&Math.abs(x.lon-l.lon)<.01)&&a.findIndex(z=>z.name===l.name)===i).slice(0,9);
+  $('#hyQuick').innerHTML=sugg.length?'Atalhos: '+sugg.map((l,i)=>`<button type="button" class="ghost" data-q="${i}">+ ${esc(l.name)}</button>`).join(''):'';
+  $('#hyQuick').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>addHy(sugg[+b.dataset.q]));
+  const C=HY.map((l,ci)=>({l,ci,c:hyRes.get(hyKey(l))})).filter(x=>x.c);
+  $('#hHy').textContent=`${V.lab} ${mode==='anom'?'(diferença para a normal 1991 a 2020)':''} ano a ano`;
+  $('#hHyT').textContent=`${V.lab} por ano${mode==='anom'?': diferença para a normal':''}`;
+  /* aviso de célula de chuva compartilhada */
+  const own=new Map(),notes=[];C.forEach(x=>{const ck=x.c.cell.join(',');if(own.has(ck)){const o=own.get(ck);notes.push(`${x.l.name} e ${o.l.name} caem na mesma célula do ERA5 (~25 km): a chuva é a mesma; a temperatura difere pela altitude (${nf(x.c.elev,0)} m e ${nf(o.c.elev,0)} m).`)}else own.set(ck,x)});
+  $('#hyNote').textContent=(ys.length?'':'Digite os anos que quer ver, por exemplo 2000, 2005, 2016-2021. ')+notes.join(' ');
+  if(!C.length||!ys.length){S.charts.cHy?.destroy();delete S.charts.cHy;S.charts.cHyM?.destroy();delete S.charts.cHyM;$('#tHy').innerHTML='';$('#hyCity').innerHTML='';return}
+  const val=(x,y)=>hyVal(x.c,y,v,mode);
+  /* eixo x numérico: anos não consecutivos (2005 → 2016) ficam com o espaçamento real */
+  mk('cHy',{type:'line',data:{datasets:C.map(x=>({label:x.l.name,data:ys.map(y=>({x:y,y:val(x,y)?.v??null})),segment:{borderDash:g=>g.p1.parsed.x-g.p0.parsed.x>1?[5,5]:undefined},borderColor:HY_COLORS[x.ci%8],backgroundColor:HY_COLORS[x.ci%8],borderWidth:2.5,pointRadius:4,pointHoverRadius:6,spanGaps:false}))},
+    options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{title:it=>{const y=it[0].raw.x,ph=hyPhase(y);return`${y}${ph?` · ${ph.txt}`:''}`},label:c=>`${c.dataset.label}: ${fmt(c.raw.y)}${val(C[c.datasetIndex],ys[c.dataIndex])?.partial?' (parcial)':''}`}}},
+      scales:{x:{type:'linear',min:ys[0]-.5,max:ys[ys.length-1]+.5,afterBuildTicks:ax=>{ax.ticks=ys.map(v=>({value:v}))},ticks:{autoSkip:true,maxRotation:0,callback:v=>String(v)},grid:{display:false}},y:{title:{display:true,text:mode==='anom'?(anomP?'% em relação à normal':`diferença (${V.u})`):`${V.lab} (${V.u})`}}}}});
+  /* tabela: linhas = anos, colunas = cidades */
+  const pill=y=>{const ph=hyPhase(y);return ph?ph.seg.map(x=>`<span class="pill p-${x.ph}">${esc(phaseName(x.ph))}${x.a===0&&x.b===11?'':` ${MES[x.a]}${x.b>x.a?'–'+MES[x.b]:''}`}</span>`).join(' '):''};
+  const normRow=mode==='abs'?`<tr><td>Normal 1991 a 2020</td><td></td>${C.map(x=>`<td class="n">${fmt(mean([...Array(30)].map((_,i)=>hyAgg(x.c,1991+i,[...Array(12).keys()],v))))}</td>`).join('')}</tr>`:'';
+  $('#tHy').innerHTML=`<thead><tr><th>Ano</th><th>ENOS</th>${C.map(x=>`<th class="n">${esc(x.l.name)}</th>`).join('')}</tr></thead><tbody>${normRow}`+
+    ys.map(y=>{const vs=C.map(x=>val(x,y)),part=vs.find(o=>o?.partial);return`<tr><td>${y}${part?` <small class="note">até ${MES[part.last]}</small>`:''}</td><td>${pill(y)}</td>${vs.map(o=>`<td class="n ${cls(o?.v)}">${fmt(o?.v)}</td>`).join('')}</tr>`}).join('')+'</tbody>';
+  /* mês a mês para uma cidade */
+  const sel=$('#hyCity'),prev=sel.value;sel.innerHTML=C.map(x=>`<option value="${x.ci}">${esc(x.l.name)}</option>`).join('');if(C.some(x=>String(x.ci)===prev))sel.value=prev;
+  const X=C.find(x=>String(x.ci)===sel.value)||C[0],my=ys.slice(-8);
+  const mNorm=m=>mean([...Array(30)].map((_,i)=>hyFull(X.c,(1991+i)*12+m)?.[V.i]));
+  const mv=(y,m)=>{const x=hyFull(X.c,y*12+m);if(!x)return null;const n=mNorm(m);return mode!=='anom'?x[V.i]:v==='p'?(n>0?(x[V.i]/n-1)*100:null):x[V.i]-n};
+  $('#hHyM').textContent=`Mês a mês em ${X.l.name}: ${V.lab.toLowerCase()}${mode==='anom'?' (diferença para a normal)':''}`;
+  mk('cHyM',{type:'line',data:{labels:MES,datasets:[...(mode==='abs'?[{label:'Normal 1991–2020',data:MES.map((_,m)=>mNorm(m)),borderColor:'#eef1ff',borderDash:[6,4],borderWidth:2,pointRadius:0}]:[]),
+      ...my.map((y,i)=>({label:String(y),data:MES.map((_,m)=>mv(y,m)),borderColor:HY_COLORS[i%8],backgroundColor:HY_COLORS[i%8],borderWidth:2,pointRadius:3,spanGaps:false}))]},
+    options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.raw)}`}}},scales:{y:{title:{display:true,text:mode==='anom'?(anomP?'% em relação à normal':`diferença (${V.u})`):`${V.lab} (${V.u})`}}}}});
+  stackLabels($('#tHy'))}
+cityPicker($('#hyPick'),addHy);
+$('#hyYears').value=`2000-${new Date().getFullYear()-1}`;
+['#hyVar','#hyMode','#hyCity'].forEach(s=>$(s).onchange=renderHy);
+{let t;$('#hyYears').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(renderHy,400)})}
 
 /* ---------- terremotos ---------- */
 $('#qRad').onchange=()=>loadQuakes();
@@ -721,7 +876,7 @@ let start;try{start=JSON.parse(localStorage.getItem('sent:loc')||'null')}catch{}
 {const qp=new URLSearchParams(location.search),la=parseFloat(qp.get('lat')),lo=parseFloat(qp.get('lon'));
   if(isF(la)&&isF(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180)start={name:(qp.get('local')||'').slice(0,80)||`Ponto ${nf(la,2)}, ${nf(lo,2)}`,lat:la,lon:lo,admin:(qp.get('uf')||'').slice(0,80)}}
 setLocation(start&&isF(start.lat)?start:PRESETS[0]);
-const h=location.hash.slice(1);if(['amanha','enso','regioes','sismos','rios','metodo'].includes(h))openTab(h);
+const h=location.hash.slice(1);if(['amanha','enso','regioes','anos','sismos','rios','metodo'].includes(h))openTab(h);
 }
 </script>
 </body>

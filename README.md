@@ -6,7 +6,8 @@ Aplicação web estática (um único `public/index.html`) para previsibilidade d
 
 - **Amanhã**: probabilidades por ensemble (ECMWF IFS, NOAA GFS, DWD ICON; ~120 membros) comparadas à climatologia 1991 a 2020.
 - **El Niño e clima local**: ONI (NOAA CPC) desde 1950 cruzado com a reanálise ERA5 do local: correlação por estação, composição por fase, anos análogos, acumulado e extremos.
-- **Comparar regiões**: correlação ONI × chuva para várias cidades, com mapa.
+- **Comparar regiões**: correlação ONI × chuva para várias cidades, com mapa e perspectiva para a próxima estação a partir do ONI atual.
+- **Clima por ano**: temperatura média, máximas, mínimas, dias de calor extremo e chuva de cada cidade, ano a ano desde 1991, comparando cidades e anos escolhidos (ex.: 2000, 2005, 2016-2021) e mês a mês.
 - **Terremotos**: taxa histórica e probabilidade de Poisson (USGS, desde 1973) e eventos recentes.
 - **Rios e cheias**: vazão GloFAS com previsão de 60 dias e limiares de retorno (série GloFAS disponível desde 1997).
 
