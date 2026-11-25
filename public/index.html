@@ -130,6 +130,14 @@ td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:
 .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
 .hbox{background:var(--panel2);border-radius:10px;padding:10px 12px}.hbox b{display:block;font:800 24px/1.2 "Red Hat Display",sans-serif}.hbox small{color:var(--mut);display:block;font-size:13px}
 .hcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.alertbadge{display:block;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--yel);color:var(--ink);text-decoration:none;font-size:15px}
+.alertbadge:hover{background:var(--panel2)}.alertbadge.al2{border-left-color:var(--org)}.alertbadge.al3{border-left-color:var(--red)}
+.alerts{border-left:6px solid var(--ok)}.alerts.al1{border-left-color:var(--yel)}.alerts.al2{border-left-color:var(--org)}.alerts.al3{border-left-color:var(--red)}
+.alerts:focus{outline:none}
+.alert{background:var(--panel2);border-radius:10px;padding:12px 14px;margin:10px 0;border-left:4px solid var(--yel)}.alert.al2{border-left-color:var(--org)}.alert.al3{border-left-color:var(--red)}
+.alert header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}.alert header small{color:var(--mut)}.alert p{margin:6px 0}.alert .when{color:var(--mut);font-size:14px}
+.alv{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(247,228,99,.2);color:#f7e463}.alv.al2{background:rgba(245,159,74,.24);color:#ffc27a}.alv.al3{background:rgba(232,69,44,.32);color:#ffc2b6}
+.offalert{margin:6px 0 4px;padding:8px 10px;border-radius:8px;background:rgba(245,159,74,.14);border:1px solid rgba(245,159,74,.4)}
 .sos{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(232,69,44,.14);border:1px solid rgba(232,69,44,.45)}
 .leaflet-container{background:#0a1230;font-family:inherit}
 .leaflet-container .leaflet-control-attribution{background:rgba(10,18,48,.88);color:var(--mut)}
@@ -159,6 +167,7 @@ td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:
   <div class="now">
     <div class="locline"><h2 id="locName">Carregando...</h2><span id="locMeta"></span></div>
     <div class="kpis" id="kpis"></div>
+    <a id="alertBadge" class="alertbadge" href="#alertas" hidden></a>
     <div id="oniBadge" class="oni"></div>
   </div>
 </div></section>
@@ -176,6 +185,7 @@ td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:
 <main id="conteudo" tabindex="-1">
 <section id="tab-amanha" class="tab band"><div class="wrap">
   <div class="st" id="stAm"></div>
+  <section class="card alerts" id="alertas" aria-live="polite"></section>
   <h3 id="amTitle">Previsão probabilística para amanhã</h3>
   <p class="lead">Cada probabilidade é a fração de membros de ensemble (ECMWF IFS, GFS e ICON) que atingem o limiar. São dezenas de simulações independentes do mesmo dia: a amostra que dá a incerteza real da previsão.</p>
   <div class="risk" id="risks"></div>
@@ -277,6 +287,8 @@ td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:
   <p>A perspectiva por análogos mostra o que aconteceu no local nos anos com eventos de intensidade parecida. É uma amostra pequena (cerca de 10 El Niños fortes desde 1950): use como indicação de tendência, nunca como previsão determinística. Correlação não é causa, e outros fatores (Atlântico tropical, dipolo do Atlântico, MJO) também pesam muito, sobretudo no Nordeste.</p>
   <h4>Saúde</h4>
   <p>A coluna Saúde e o quadro "Saúde amanhã" usam escalas públicas: índice de calor da NOAA/NWS (temperatura e umidade hora a hora; usamos o maior entre o índice e a temperatura do ar, porque no ar seco o índice fica abaixo da temperatura e o calor continua perigoso), com Cuidado a partir de 27 °C, Cuidado extremo a partir de 32 °C, Perigo a partir de 41 °C e Perigo extremo a partir de 54 °C; índice UV da OMS (alto 6 a 7, muito alto 8 a 10, extremo 11 ou mais); umidade mínima pelos níveis usados pelo INMET e pela Defesa Civil (atenção até 30%, alerta até 20%, emergência até 12%); e temperatura mínima para frio (10, 5 e 0 °C). As orientações seguem o que o Ministério da Saúde e a OMS divulgam à população. É orientação geral, não diagnóstico.</p>
+  <h4>Alertas oficiais</h4>
+  <p>Avisos do INMET para todo o Brasil (apiprevmet3.inmet.gov.br), cruzados pelo código IBGE do município (servicodados.ibge.gov.br) ou, para pontos clicados no mapa, pela área desenhada no aviso. Em Pernambuco, também os avisos da APAC (api.apac.pe.gov.br), cruzados pela mesorregião. O nível segue a cor oficial: amarelo (perigo potencial), laranja (perigo) e vermelho (grande perigo). Se uma das fontes não responder, a página avisa que pode haver alertas que não aparecem.</p>
   <h4>Redundância das fontes</h4>
   <p>Se uma fonte cair, a próxima assume. Previsão: Open-Meteo, depois MET Norway (instituto meteorológico da Noruega, cobertura global) e, no Brasil, CPTEC/INPE via BrasilAPI. Probabilidades por ensemble só existem na Open-Meteo: sem ela, a página mostra a previsão determinística da fonte reserva. Histórico: Open-Meteo (ERA5) e, se falhar, NASA POWER (desde 1981, grade de ~50 km, sem correção de altitude). Busca de cidades: Open-Meteo e Photon (OpenStreetMap). A fonte em uso aparece sempre na mensagem de status.</p>
   <h4>Clima por ano</h4>
@@ -290,7 +302,7 @@ td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:
   <h4>Atualizar o ONI</h4>
   <p>A tabela do ONI vem embutida (até <span id="oniUntil"></span>) e a página tenta baixá-la da NOAA ao abrir. Se o navegador bloquear, cole aqui o conteúdo de <a href="https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt" target="_blank" rel="noopener">oni.ascii.txt</a>:</p>
   <details><summary>Colar tabela do ONI</summary><textarea id="oniPaste" placeholder="SEAS  YR   TOTAL   ANOM&#10;DJF 1950  24.72  -1.53"></textarea><button id="oniApply" type="button" style="margin-top:8px">Aplicar</button> <span id="oniMsg" class="note"></span></details>
-  <footer style="margin-top:24px">Dados: Open-Meteo (CC BY 4.0), ECMWF, NOAA, DWD, Copernicus (ERA5, GloFAS), MET Norway (CC BY 4.0), CPTEC/INPE via BrasilAPI, NASA POWER, USGS. Busca reserva: Photon (komoot, dados OpenStreetMap). Mapa: OpenStreetMap.</footer>
+  <footer style="margin-top:24px">Dados: Open-Meteo (CC BY 4.0), ECMWF, NOAA, DWD, Copernicus (ERA5, GloFAS), MET Norway (CC BY 4.0), CPTEC/INPE via BrasilAPI, NASA POWER, USGS. Alertas: INMET e APAC. Municípios: IBGE. Busca reserva: Photon (komoot, dados OpenStreetMap). Mapa: OpenStreetMap.</footer>
 </div></section>
 </main>
 
@@ -467,6 +479,8 @@ $('#sf').addEventListener('keydown',e=>{const ul=$('#sugg'),bs=[...ul.querySelec
   if(e.key==='Escape'&&!ul.hidden){ul.hidden=true;$('#q').focus();e.preventDefault()}
   else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!ul.hidden&&bs.length){e.preventDefault();const n=e.key==='ArrowDown'?(i<0?0:Math.min(i+1,bs.length-1)):i-1;n<0?$('#q').focus():bs[n].focus()}});
 $('#geo').onclick=()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>setLocation({name:'Minha localização',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>status('#stAm','Não foi possível obter sua localização.',1))};
+$('#alertBadge').addEventListener('click',e=>{e.preventDefault();openTab('amanha');$('#alertas').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('#alertas').focus({preventScroll:true})});
+$('#alertas').tabIndex=-1;
 $('#chips').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-i="${i}">${esc(p.name)}</button>`).join('');
 $('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>setLocation(PRESETS[+b.dataset.i]));
 
@@ -491,7 +505,7 @@ function setLocation(loc){S.loc=loc;S.tok++;S.loaded={};S.fc=S.ens=S.ensDay=S.da
     if(loc.admin)u.searchParams.set('uf',loc.admin);else u.searchParams.delete('uf');history.replaceState(null,'',u)}catch{}
   $('#locName').textContent=loc.name;$('#locMeta').textContent=`${nf(loc.lat,3)}, ${nf(loc.lon,3)}${loc.admin?' · '+loc.admin:''}`;
   if(map){locLayer.clearLayers();L.circleMarker([loc.lat,loc.lon],{radius:9,color:'#fff',weight:2,fillColor:COL.wet,fillOpacity:.9}).addTo(locLayer);map.setView([loc.lat,loc.lon],Math.max(map.getZoom(),6))}
-  renderKpis();loadForecast();loadClimate();if(S.tab==='sismos')loadQuakes();if(S.tab==='rios')loadFlood()}
+  renderKpis();loadForecast();loadClimate();loadAlerts();if(S.tab==='sismos')loadQuakes();if(S.tab==='rios')loadFlood()}
 
 /* ---------- painel de indicadores ---------- */
 function renderKpis(){const k=[],f=S.fc,e=S.ensDay;
@@ -583,6 +597,70 @@ function healthDay(f,i){const D=f.daily,d=D.time[i];let hs=null,rh=null;
     uvc&&uvc[1]&&{k:'uv',lvl:uvc[1],txt:`UV ${nf(uv,0)}: ${uvc[2].toLowerCase()}`},cold&&{k:'frio',lvl:cold[1],txt:`${cold[2]} (mínima ${nf(tn,0)} °C)`}].filter(Boolean).sort((a,b)=>b.lvl-a.lvl);
   return{d,hs,rh,uv,tn,tx,heat,uvc,hum,cold,lvl:parts[0]?.lvl||0,parts}}
 const HZ=['Sem alerta','Atenção','Alto','Perigo'];
+/* ---------- alertas oficiais: INMET (Brasil) e APAC (Pernambuco) ---------- */
+/* INMET: apiprevmet3.inmet.gov.br/avisos/ativos ({hoje,futuro}; municípios por código IBGE em `geocodes` e área em `poligono`).
+   APAC: api.apac.pe.gov.br/api.php/alertas (lista com histórico; vale o que tem data_validade_aviso no futuro; regiões = mesorregiões).
+   Horários das duas fontes em horário de Brasília (UTC−3). Os dados ficam 10 min em memória. */
+const AL={t:0,inmet:null,apac:null,errs:{}};
+const brt=s=>Date.parse(String(s).trim().replace(' ','T').slice(0,16)+':00-03:00');
+const inBR=l=>l&&l.lat<6&&l.lat>-34&&l.lon>-74&&l.lon<-28;
+async function fetchAlertSources(){if(Date.now()-AL.t<6e5&&AL.inmet&&AL.apac)return;AL.errs={};
+  const [i,a]=await Promise.allSettled([getJSON('https://apiprevmet3.inmet.gov.br/avisos/ativos',30000),getJSON('https://api.apac.pe.gov.br/api.php/alertas',20000)]);
+  if(i.status==='fulfilled')AL.inmet=i.value;else AL.errs.inmet=i.reason.message;
+  if(a.status==='fulfilled')AL.apac=a.value;else AL.errs.apac=a.reason.message;AL.t=Date.now()}
+/* município do IBGE pelo nome e UF (cache por UF no navegador): código, mesorregião e microrregião */
+async function ibgeMun(loc){const uf=ufOf(loc.admin),name=fold(loc.name);if(!uf||!name||/^ponto /.test(name)||name==='minha localizacao')return null;
+  let L;try{L=JSON.parse(localStorage.getItem('sent:ibge:'+uf)||'null')}catch{}
+  if(!L){const j=await getJSON(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?view=nivelado`,20000);
+    L=j.map(m=>[m['municipio-id'],m['municipio-nome'],m['mesorregiao-nome'],m['microrregiao-nome']]);try{localStorage.setItem('sent:ibge:'+uf,JSON.stringify(L))}catch{}}
+  const m=L.find(x=>fold(x[1])===name);return m?{id:m[0],nome:m[1],meso:m[2],micro:m[3],uf}:null}
+function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function inGeo(g,lon,lat){const P=g?.type==='Polygon'?[g.coordinates]:g?.type==='MultiPolygon'?g.coordinates:[];return P.some(p=>inRing(lon,lat,p[0])&&!p.slice(1).some(h=>inRing(lon,lat,h)))}
+/* a APAC divide a Mata em Norte e Sul; o IBGE usa "Mata Pernambucana" com microrregiões setentrional e meridional */
+function apacHits(regs,mun){const n=regs.map(r=>fold(r.nome)),me=fold(mun.meso);
+  if(me.includes('mata')){const mi=fold(mun.micro);return n.some(x=>x.includes('mata')&&(!/norte|sul/.test(x)||(x.includes('norte')?!mi.includes('meridional'):!mi.includes('setentrional'))))}
+  return n.some(x=>x===me||x.replace(/ do | de /,' ')===me.replace(/ do | de /,' '))}
+const plain=html=>{try{return new DOMParser().parseFromString(String(html||''),'text/html').body.textContent.replace(/\s+/g,' ').trim()}catch{return''}};
+const LV_INMET={'perigo potencial':1,'perigo':2,'grande perigo':3},LV_APAC={AMARELO:1,LARANJA:2,VERMELHO:3},LV_NAME=['','Amarelo','Laranja','Vermelho'];
+async function officialAlerts(loc){if(!inBR(loc))return{list:[],note:'Alertas oficiais disponíveis apenas para o Brasil (INMET e, em Pernambuco, APAC).'};
+  await fetchAlertSources();let mun=null;try{mun=await ibgeMun(loc)}catch{}
+  /* ponto clicado no mapa: descobre o município pelo endereço reverso (Photon/OpenStreetMap) */
+  if(!mun){try{const r=await getJSON(`https://photon.komoot.io/reverse?lat=${loc.lat}&lon=${loc.lon}&radius=20`,15000),pp=r.features?.[0]?.properties;
+    if(pp?.countrycode==='BR'&&pp.state)mun=await ibgeMun({name:pp.city||pp.name,admin:pp.state})||(pp.city?await ibgeMun({name:pp.name,admin:pp.state}):null)}catch{}}
+  const now=Date.now(),list=[],seen=new Set();
+  for(const a of[...(AL.inmet?.hoje||[]),...(AL.inmet?.futuro||[])]){const fim=brt(a.fim),ini=brt(a.inicio);if(!(fim>=now)||a.encerrado)continue;
+    let hit=false;if(mun)hit=String(a.geocodes||'').split(',').includes(String(mun.id));else{try{hit=inGeo(typeof a.poligono==='string'?JSON.parse(a.poligono):a.poligono,+loc.lon,+loc.lat)}catch{}}
+    if(!hit)continue;const k=[a.descricao,a.severidade,a.inicio,a.fim].join('|');if(seen.has(k))continue;seen.add(k);
+    list.push({src:'INMET',evento:a.descricao,nivel:LV_INMET[fold(a.severidade)]||1,sev:a.severidade,ini,fim,riscos:[].concat(a.riscos||[]),instr:[].concat(a.instrucoes||[]),link:'https://alertas2.inmet.gov.br/'})}
+  if(mun?.uf==='PE'||(!mun&&ufOf(loc.admin)==='PE'))for(const a of AL.apac||[]){const fim=brt(a.data_validade_aviso);if(!(fim>=now))continue;
+    const regs=a.regioes_afetadas||[],hit=mun?apacHits(regs,mun):true;if(!hit)continue;
+    const corpo=plain(a.corpo_html),ins=corpo.match(/Instruç(?:ões|ao)[^:]*:\s*([^]*?\.)(?:\s|$)/i);
+    list.push({src:'APAC',evento:{UMIDADE:'Umidade baixa',CHUVA:'Chuva',TEMPERATURA:'Temperatura alta'}[a.tipo]||String(a.tipo||'Aviso').toLowerCase().replace(/^./,c=>c.toUpperCase()),
+      nivel:LV_APAC[a.nivel_aviso]||1,sev:LV_NAME[LV_APAC[a.nivel_aviso]||1],num:a.numero_aviso_meteorologico,ini:brt(a.data_envio),fim,
+      texto:String(a.texto_aviso||'').replace(/\s*nas seguintes regi[õo]es:?\s*$/i,'').replace(/[\s,;:]+$/,'')+(regs.length?`. Regiões: ${regs.map(r=>r.nome).join(', ')}.`:''),riscos:[],instr:ins?ins[1].split(/,\s*|\s+e\s+(?=[a-zé])/).map(x=>x.trim()).filter(Boolean):[],
+      link:'https://www.apac.pe.gov.br/',geral:!mun})}
+  list.sort((a,b)=>b.nivel-a.nivel||a.ini-b.ini);
+  const failed=Object.keys(AL.errs).map(k=>k==='inmet'?'INMET':'APAC');
+  return{list,mun,failed,note:!mun&&list.some(x=>x.geral)?'Município não identificado: mostrando todos os avisos da APAC em vigor em Pernambuco, com as regiões citadas.':''}}
+const fmtDT=t=>new Date(t).toLocaleString('pt-BR',{timeZone:'America/Recife',weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function loadAlerts(){const tok=S.tok,loc=S.loc;S.alerts=null;renderAlerts('Consultando alertas oficiais (INMET e APAC)...');
+  try{const r=await officialAlerts(loc);if(tok!==S.tok)return;S.alerts=r;renderAlerts();if(S.fc)renderHealth()}
+  catch(e){if(tok===S.tok){S.alerts={list:[],failed:['INMET','APAC'],note:''};renderAlerts()}}}
+function renderAlerts(loading){const el=$('#alertas'),hb=$('#alertBadge'),R=S.alerts;
+  if(loading){el.innerHTML=`<h4>Alertas oficiais</h4><p class="note">${esc(loading)}</p>`;hb.hidden=true;return}
+  if(!R){el.innerHTML='';hb.hidden=true;return}
+  const now=Date.now(),L=R.list,act=L.filter(a=>a.ini<=now),top=L[0]?.nivel||0;
+  const fail=R.failed?.length?`<p class="st err">${esc(R.failed.join(' e '))} fora do ar agora: pode haver alertas que não aparecem aqui. Consulte alertas2.inmet.gov.br${R.failed.includes('APAC')?' e apac.pe.gov.br':''} ou ligue 199 (Defesa Civil).</p>`:'';
+  hb.hidden=!L.length;if(L.length){hb.className=`alertbadge al${top}`;hb.innerHTML=`<b>${L.length} ${L.length>1?'alertas oficiais':'alerta oficial'} ${act.length===L.length?'em vigor':'em vigor ou previstos'}</b>: ${esc([...new Map(L.map(a=>[fold(a.evento)+a.src,a])).values()].slice(0,3).map(a=>`${a.evento} (${a.src}, ${a.sev.toLowerCase()})`).join('; '))}. Ver detalhes.`}
+  const where=R.mun?`${R.mun.nome} (${R.mun.uf}), ${R.mun.meso}`:'este ponto';
+  el.className=`card alerts al${top}`;
+  el.innerHTML=`<h4>Alertas oficiais para ${esc(where)}</h4>${fail}${R.note?`<p class="note">${esc(R.note)}</p>`:''}`+
+    (L.length?L.map(a=>`<article class="alert al${a.nivel}"><header><span class="alv al${a.nivel}">${esc(a.sev)}</span> <b>${esc(a.evento)}</b> <small>${esc(a.src)}${a.num?' · aviso nº '+esc(a.num):''}</small></header>
+      <p class="when">${a.ini>now?'Começa ':'Em vigor desde '}${esc(fmtDT(a.ini))} até ${esc(fmtDT(a.fim))}</p>${a.texto?`<p>${esc(a.texto)}</p>`:''}
+      ${a.riscos.length?`<p><b>Riscos:</b> ${esc(a.riscos.join(' '))}</p>`:''}${a.instr.length?`<details><summary>O que fazer (orientação oficial)</summary><ul>${a.instr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
+      <a href="${a.link}" target="_blank" rel="noopener">Ver no site ${a.src==='INMET'?'do INMET':'da APAC'}</a></article>`).join('')
+    :`<p>Nenhum alerta oficial em vigor para ${esc(where)} ${R.failed?.length?'nas fontes que responderam':'agora'}.</p>`)+
+    (inBR(S.loc)?`<p class="note">Fontes: INMET (Instituto Nacional de Meteorologia), para todo o Brasil${inBR(S.loc)&&(R.mun?.uf==='PE'||ufOf(S.loc.admin)==='PE')?', e APAC (Agência Pernambucana de Águas e Clima)':''}. Em emergência: Defesa Civil 199, Bombeiros 193, SAMU 192.</p>`:'')}
 /* quadro "Saúde amanhã": riscos, o que fazer, quem precisa de mais cuidado e sinais de alerta */
 const EFFECTS={calor:['Desidratação','Câimbras de calor','Exaustão pelo calor (tontura, fraqueza, suor intenso, náusea)','Insolação (emergência: pele quente, confusão, desmaio)','Piora de doenças do coração, dos rins e respiratórias'],
   umidade:['Ressecamento da pele, dos lábios e dos olhos','Sangramento nasal','Piora de asma, rinite e bronquite','Mais risco de queimadas e fumaça'],
@@ -599,9 +677,10 @@ function renderHealth(){const f=S.fc,el=$('#health');if(!f?.daily||f.daily.time.
   if(!todo.length)todo.push('Sem alerta de calor, frio ou ar seco para amanhã. Mantenha a hidratação habitual.');
   const box=(t,v,s)=>`<div class="hbox"><small>${esc(t)}</small><b>${esc(v)}</b><small>${esc(s)}</small></div>`;
   const eff=[...act].map(k=>`<li><b>${{calor:'Calor',umidade:'Ar seco',uv:'Sol (UV)',frio:'Frio'}[k]}:</b> ${esc(EFFECTS[k].join('; '))}.</li>`).join('');
-  el.className=`card health l${H.lvl}`;
+  const off=(S.alerts?.list||[]).filter(a=>/umidade|calor|temperatura|onda/i.test(a.evento));
+  el.className=`card health l${Math.max(H.lvl,off[0]?.nivel||0)}`;
   el.innerHTML=`<h4>Saúde amanhã, ${esc(dt)}: <span class="hz hz${H.lvl}">${HZ[H.lvl]}</span></h4>
-    <p class="note" style="margin-top:2px">${H.parts.length?esc(H.parts.map(p=>p.txt).join(' · '))+'.':'Sem alerta de calor, frio ou ar seco.'} Hoje: ${T.parts.length?esc(T.parts.map(p=>p.txt).join(' · ')):'sem alerta'}.</p>
+    ${off.length?`<p class="offalert"><b>Alerta oficial em vigor:</b> ${esc(off.map(a=>`${a.evento} (${a.src}, ${a.sev.toLowerCase()}) até ${fmtDT(a.fim)}`).join('; '))}. Siga as orientações oficiais.</p>`:''}<p class="note" style="margin-top:2px">${H.parts.length?esc(H.parts.map(p=>p.txt).join(' · '))+'.':'Sem alerta de calor, frio ou ar seco.'} Hoje: ${T.parts.length?esc(T.parts.map(p=>p.txt).join(' · ')):'sem alerta'}.</p>
     <div class="hgrid">${box('Sensação térmica máxima',isF(H.hs)?nf(H.hs,0)+' °C':'–',H.heat?`${H.heat[2]}: ${H.heat[3]}`:'sem risco de calor pela escala da NOAA')}
       ${box('Índice UV máximo',isF(H.uv)?nf(H.uv,0):'–',H.uvc?H.uvc[2]+' (escala da OMS)':'indisponível nesta fonte')}
       ${box('Umidade mínima',isF(H.rh)?nf(H.rh,0)+'%':'–',H.hum?`${H.hum[2]} (níveis do INMET e da Defesa Civil)`:isF(H.rh)?'adequada':'indisponível nesta fonte')}
