@@ -1,5 +1,7 @@
 [build]
-  publish = "."
+  # Site estático, sem build: só a pasta public/ é publicada (README.md, docs/ etc. ficam de fora)
+  publish = "public"
+  command = ""
 
 [[headers]]
   for = "/*"
@@ -7,22 +9,3 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "geolocation=(self), camera=(), microphone=()"
-
-# Arquivos do repositório que não devem ser servidos no site público
-[[redirects]]
-  from = "/docs/decisoes.md"
-  to = "/404"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/README.md"
-  to = "/404"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/netlify.toml"
-  to = "/404"
-  status = 404
-  force = true

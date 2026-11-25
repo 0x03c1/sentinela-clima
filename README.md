@@ -1,6 +1,6 @@
 # Sentinela Clima
 
-Aplicação web estática (um único `index.html`) para previsibilidade de chuva, temperatura, tempestades, ventania, cheias e terremotos, com análise do impacto do El Niño e da La Niña por cidade e região.
+Aplicação web estática (um único `public/index.html`) para previsibilidade de chuva, temperatura, tempestades, ventania, cheias e terremotos, com análise do impacto do El Niño e da La Niña por cidade e região.
 
 ## Módulos
 
@@ -16,7 +16,7 @@ Open-Meteo (Forecast, Ensemble, Archive/ERA5, Flood/GloFAS, Geocoding), NOAA CPC
 
 ## Publicação
 
-Netlify: importar este repositório, sem comando de build, diretório de publicação `.` (já definido em `netlify.toml`).
+Netlify, sem comando de build, publicando só a pasta `public/` (definido em `netlify.toml`). Cada push em `main` publica o site.
 
 ## Limites
 
