@@ -121,6 +121,16 @@ footer{color:var(--mut);font-size:13px}
 .quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
 .quick button{min-height:34px;padding:2px 10px;font-size:14px}
 .outlook p{margin:0 0 8px;max-width:90ch}
+.hz{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.hz0{background:rgba(87,199,133,.18);color:#9be7b8}.hz1{background:rgba(247,228,99,.18);color:#f7e463}.hz2{background:rgba(245,159,74,.22);color:#ffc27a}.hz3{background:rgba(232,69,44,.3);color:#ffc2b6}
+td.hcell{min-width:15em}td.hcell small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.health{border-left:6px solid var(--ok)}.health.l1{border-left-color:var(--yel)}.health.l2{border-left-color:var(--org)}.health.l3{border-left-color:var(--red)}
+.health h4{font-size:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.health h4 .hz{font-size:14px}
+.health ul{margin:6px 0 0;padding-left:20px}.health li{margin:4px 0}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.hbox{background:var(--panel2);border-radius:10px;padding:10px 12px}.hbox b{display:block;font:800 24px/1.2 "Red Hat Display",sans-serif}.hbox small{color:var(--mut);display:block;font-size:13px}
+.hcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.sos{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(232,69,44,.14);border:1px solid rgba(232,69,44,.45)}
 .leaflet-container{background:#0a1230;font-family:inherit}
 .leaflet-container .leaflet-control-attribution{background:rgba(10,18,48,.88);color:var(--mut)}
 .leaflet-container .leaflet-control-attribution a{color:var(--teal)}
@@ -169,15 +179,14 @@ footer{color:var(--mut);font-size:13px}
   <h3 id="amTitle">Previsão probabilística para amanhã</h3>
   <p class="lead">Cada probabilidade é a fração de membros de ensemble (ECMWF IFS, GFS e ICON) que atingem o limiar. São dezenas de simulações independentes do mesmo dia: a amostra que dá a incerteza real da previsão.</p>
   <div class="risk" id="risks"></div>
+  <div class="card health" id="health" aria-live="polite" hidden></div>
   <div class="grid2">
     <div class="card"><h4>Chuva de amanhã em cada membro do ensemble</h4><div class="fig h260"><canvas id="cHist"></canvas></div><p class="note" id="histNote"></p></div>
     <div class="card"><h4>Amanhã comparado à climatologia desta época</h4><div id="climTom"><p class="note">Aguardando a série histórica ERA5...</p></div></div>
   </div>
-  <div class="card"><h4>Próximas 72 horas</h4><div class="fig h300"><canvas id="c72"></canvas></div></div>
-  <div class="grid2">
-    <div class="card"><h4>Próximos 7 dias (melhor modelo disponível)</h4><div class="scroll"><table id="t7"></table></div></div>
-    <div class="card"><h4>Concordância entre modelos para amanhã</h4><div class="scroll"><table id="tModels"></table></div><p class="note">Quando os modelos discordam muito, a previsão é menos confiável.</p></div>
-  </div>
+  <div class="card"><h4>Próximas 72 horas</h4><div class="fig h300"><canvas id="c72"></canvas></div><p class="note" id="n72"></p></div>
+  <div class="card"><h4>Próximos dias</h4><div class="scroll"><table id="t7"></table></div><p class="note">Saúde: maior risco do dia entre calor (índice de calor da NOAA), ar seco, sol (UV) e frio. Detalhes e orientações no quadro "Saúde amanhã".</p></div>
+  <div class="card"><h4>Concordância entre modelos para amanhã</h4><div class="scroll"><table id="tModels"></table></div><p class="note">Quando os modelos discordam muito, a previsão é menos confiável.</p></div>
 </div></section>
 
 <section id="tab-enso" class="tab band" hidden><div class="wrap">
@@ -266,6 +275,10 @@ footer{color:var(--mut);font-size:13px}
   <h4>Clima histórico e El Niño</h4>
   <p>Reanálise ERA5 (ECMWF/Copernicus) via Open-Meteo Archive API, diária desde 1950, modelo fixado em ERA5 para manter a série homogênea. Normal climatológica: 1991 a 2020 (padrão OMM). O ONI vem do NOAA Climate Prediction Center: média móvel de 3 meses da anomalia da temperatura do mar na região Niño 3.4. A classificação de El Niño e La Niña segue a regra da NOAA (5 trimestres consecutivos além de ±0,5 °C).</p>
   <p>A perspectiva por análogos mostra o que aconteceu no local nos anos com eventos de intensidade parecida. É uma amostra pequena (cerca de 10 El Niños fortes desde 1950): use como indicação de tendência, nunca como previsão determinística. Correlação não é causa, e outros fatores (Atlântico tropical, dipolo do Atlântico, MJO) também pesam muito, sobretudo no Nordeste.</p>
+  <h4>Saúde</h4>
+  <p>A coluna Saúde e o quadro "Saúde amanhã" usam escalas públicas: índice de calor da NOAA/NWS (temperatura e umidade hora a hora; usamos o maior entre o índice e a temperatura do ar, porque no ar seco o índice fica abaixo da temperatura e o calor continua perigoso), com Cuidado a partir de 27 °C, Cuidado extremo a partir de 32 °C, Perigo a partir de 41 °C e Perigo extremo a partir de 54 °C; índice UV da OMS (alto 6 a 7, muito alto 8 a 10, extremo 11 ou mais); umidade mínima pelos níveis usados pelo INMET e pela Defesa Civil (atenção até 30%, alerta até 20%, emergência até 12%); e temperatura mínima para frio (10, 5 e 0 °C). As orientações seguem o que o Ministério da Saúde e a OMS divulgam à população. É orientação geral, não diagnóstico.</p>
+  <h4>Redundância das fontes</h4>
+  <p>Se uma fonte cair, a próxima assume. Previsão: Open-Meteo, depois MET Norway (instituto meteorológico da Noruega, cobertura global) e, no Brasil, CPTEC/INPE via BrasilAPI. Probabilidades por ensemble só existem na Open-Meteo: sem ela, a página mostra a previsão determinística da fonte reserva. Histórico: Open-Meteo (ERA5) e, se falhar, NASA POWER (desde 1981, grade de ~50 km, sem correção de altitude). Busca de cidades: Open-Meteo e Photon (OpenStreetMap). A fonte em uso aparece sempre na mensagem de status.</p>
   <h4>Clima por ano</h4>
   <p>ERA5 diário desde 1991 (chuva, temperatura média, máxima e mínima), agregado por mês e por ano. A normal é a média 1991 a 2020. A Open-Meteo corrige a temperatura pela altitude do ponto, mas a chuva vem da célula de ~25 km: cidades vizinhas, como Petrolândia e Tacaratu, podem ter a mesma chuva e temperaturas diferentes. Cada cidade nova consome bastante da cota gratuita; por isso são consultadas uma por minuto e guardadas no navegador por um mês.</p>
   <h4>Terremotos e cheias</h4>
@@ -277,7 +290,7 @@ footer{color:var(--mut);font-size:13px}
   <h4>Atualizar o ONI</h4>
   <p>A tabela do ONI vem embutida (até <span id="oniUntil"></span>) e a página tenta baixá-la da NOAA ao abrir. Se o navegador bloquear, cole aqui o conteúdo de <a href="https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt" target="_blank" rel="noopener">oni.ascii.txt</a>:</p>
   <details><summary>Colar tabela do ONI</summary><textarea id="oniPaste" placeholder="SEAS  YR   TOTAL   ANOM&#10;DJF 1950  24.72  -1.53"></textarea><button id="oniApply" type="button" style="margin-top:8px">Aplicar</button> <span id="oniMsg" class="note"></span></details>
-  <footer style="margin-top:24px">Dados: Open-Meteo (CC BY 4.0), ECMWF, NOAA, DWD, Copernicus (ERA5, GloFAS), USGS. Mapa: OpenStreetMap.</footer>
+  <footer style="margin-top:24px">Dados: Open-Meteo (CC BY 4.0), ECMWF, NOAA, DWD, Copernicus (ERA5, GloFAS), MET Norway (CC BY 4.0), CPTEC/INPE via BrasilAPI, NASA POWER, USGS. Busca reserva: Photon (komoot, dados OpenStreetMap). Mapa: OpenStreetMap.</footer>
 </div></section>
 </main>
 
@@ -311,7 +324,7 @@ async function getJSON(url,ms=60000){let t;const timeout=new Promise((_,rej)=>{t
     if(r.status===429||/limit exceeded/i.test(j.reason||'')){const kind=/hourly/i.test(j.reason||'')?'hour':/daily/i.test(j.reason||'')?'day':'minute';
       throw new LimitErr(kind==='hour'?'limite por hora da Open-Meteo atingido para este endereço de internet; tente de novo na próxima hora':kind==='day'?'limite diário da Open-Meteo atingido para este endereço de internet; tente de novo amanhã':'limite por minuto da Open-Meteo atingido; aguarde um minuto e tente de novo',kind)}
     if(!r.ok||j.error)throw new Error(j.reason||('HTTP '+r.status));return j}
-  catch(e){if(e.name==='AbortError')throw new Error('tempo esgotado');throw e}finally{clearTimeout(t)}}
+  catch(e){if(e.name==='AbortError')throw new Error('tempo esgotado');if(e instanceof TypeError)throw new Error('sem resposta do servidor');throw e}finally{clearTimeout(t)}}
 const pick=(o,v)=>{const k=Object.keys(o).find(k=>k===v||k.startsWith(v+'_'));return k?o[k]:[]};
 function status(id,msg,err,retry){const el=$(id);el.textContent=msg||'';el.classList.toggle('err',!!err);
   if(retry){const b=document.createElement('button');b.type='button';b.className='ghost retry';b.textContent='Tentar de novo';b.onclick=retry;el.append(' ',b)}}
@@ -426,7 +439,10 @@ if(window.L){map=L.map('map',{worldCopyJump:true}).setView([-9,-38],5);
 else $('#map').innerHTML='<p class="note" style="padding:16px">Mapa indisponível (biblioteca não carregou).</p>';
 
 /* ---------- busca ---------- */
-async function geocode(q){const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=pt&format=json`,15000);return j.results||[]}
+/* busca: Open-Meteo e, se falhar, Photon (OpenStreetMap) */
+async function geocode(q){try{const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=pt&format=json`,15000);return j.results||[]}
+  catch(e){const j=await getJSON(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=10&lat=${S.loc?.lat??-15}&lon=${S.loc?.lon??-50}`,15000),seen=new Set();
+    return(j.features||[]).filter(x=>/place|boundary/.test(x.properties.osm_key)).filter(x=>{const k=x.properties.name+'|'+x.properties.state;return!seen.has(k)&&seen.add(k)}).slice(0,8).map(x=>({name:x.properties.name,latitude:x.geometry.coordinates[1],longitude:x.geometry.coordinates[0],admin1:x.properties.state,country:x.properties.country}))}}
 /* busca de cidade reaproveitável (comparação de regiões e clima por ano), sem trocar o local principal */
 function cityPicker(wrap,onPick){const inp=wrap.querySelector('input'),ul=wrap.querySelector('.sugg');let t,r=[];
   const show=async q=>{if(q.length<3){ul.hidden=true;return}
@@ -468,7 +484,7 @@ function openTab(t){S.tab=t;TABS.forEach(b=>{const on=b.dataset.tab===t;b.setAtt
   try{history.replaceState(null,'','#'+t)}catch{}}
 
 /* ---------- local ---------- */
-function setLocation(loc){S.loc=loc;S.tok++;S.loaded={};S.fc=S.ens=S.ensDay=S.daily=S.mon=S.tx=S.txRaw=S.tomorrow=null;S.txFail=false;
+function setLocation(loc){S.loc=loc;S.tok++;S.loaded={};S.fc=S.ens=S.ensDay=S.daily=S.mon=S.tx=S.txRaw=S.tomorrow=null;S.txFail=false;S.fcDone=false;
   try{localStorage.setItem('sent:loc',JSON.stringify(loc))}catch{}
   /* URL compartilhável: ?local=Recife&lat=-8.05&lon=-34.88 (o hash continua indicando a aba) */
   try{const u=new URL(location.href);u.searchParams.set('local',loc.name);u.searchParams.set('lat',(+loc.lat).toFixed(3));u.searchParams.set('lon',(+loc.lon).toFixed(3));
@@ -479,9 +495,11 @@ function setLocation(loc){S.loc=loc;S.tok++;S.loaded={};S.fc=S.ens=S.ensDay=S.da
 
 /* ---------- painel de indicadores ---------- */
 function renderKpis(){const k=[],f=S.fc,e=S.ensDay;
-  if(f&&f.current){const c=f.current;k.push(['Agora',nf(c.temperature_2m)+' °C',`${wmo(c.weather_code)} · umidade ${nf(c.relative_humidity_2m,0)}%`])}else k.push(['Agora','…','carregando previsão']);
+  if(f&&f.current){const c=f.current;k.push(['Agora',nf(c.temperature_2m)+' °C',`${c.cond} · umidade ${nf(c.relative_humidity_2m,0)}%`])}else k.push(['Agora',f||S.fcDone?'–':'…',f?`sem observação atual em ${f.src}`:S.fcDone?'previsão indisponível agora':'carregando previsão']);
   if(e){k.push(['Chuva amanhã (≥ 1 mm)',pc(e.pr1),`mediana ${nf(e.pMed)} mm · ${e.n} membros`]);k.push(['Máxima amanhã',nf(e.txMed)+' °C',`faixa provável ${nf(e.tx10,0)} a ${nf(e.tx90,0)} °C`])}
-  else k.push(['Amanhã','…','carregando ensemble']);
+  else if(f?.daily?.time?.length>1){const D=f.daily;k.push(['Amanhã',isF(D.temperature_2m_max[1])?nf(D.temperature_2m_max[1],0)+' °C':'–',`${D.cond[1]}${isF(D.precipitation_sum[1])?' · chuva '+nf(D.precipitation_sum[1])+' mm':''} · ${f.src}`])}
+  else k.push(['Amanhã',S.fcDone?'–':'…',S.fcDone?'previsão indisponível agora':'carregando previsão']);
+  if(f?.daily?.time?.length>1){const h=healthDay(f,1);k.push(['Saúde amanhã',HZ[h.lvl],h.parts[0]?.txt||'sem alerta de calor, frio ou ar seco'])}
   const dr=S.mon&&drought(S.mon);if(dr)k.push(['Chuva dos últimos 3 meses',nf(dr.ratio*100,0)+'% da normal',`${dr.label} · ${dr.lab}`]);
   $('#kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><span class="lab">${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('');
   const v=ONI[ONI_LAST],ph=PHASE[ONI_LAST];
@@ -491,6 +509,107 @@ function renderKpis(){const k=[],f=S.fc,e=S.ensDay;
 /* ---------- previsão ---------- */
 const WMO={0:'Céu limpo',1:'Predomínio de sol',2:'Parcialmente nublado',3:'Nublado',45:'Nevoeiro',48:'Nevoeiro com geada',51:'Garoa fraca',53:'Garoa',55:'Garoa forte',56:'Garoa congelante',57:'Garoa congelante',61:'Chuva fraca',63:'Chuva moderada',65:'Chuva forte',66:'Chuva congelante',67:'Chuva congelante',71:'Neve fraca',73:'Neve',75:'Neve forte',77:'Grãos de neve',80:'Pancadas fracas',81:'Pancadas de chuva',82:'Pancadas fortes',85:'Neve em pancadas',86:'Neve forte',95:'Trovoadas',96:'Trovoadas com granizo',99:'Trovoadas com granizo'};
 const wmo=c=>WMO[c]??'–';
+/* ---------- fontes com redundância: se uma cair, a próxima assume ---------- */
+/* Histórico diário: Open-Meteo (ERA5) e, se falhar, NASA POWER (MERRA-2 e IMERG, ~50 km, desde 1981). Devolve no formato da Open-Meteo, com .src. */
+const POWER_VAR={precipitation_sum:'PRECTOTCORR',temperature_2m_mean:'T2M',temperature_2m_max:'T2M_MAX',temperature_2m_min:'T2M_MIN'};
+async function archive(lat,lon,start,end,vars,ms=120000){
+  try{const j=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${start}&end_date=${end}&daily=${vars.join(',')}&models=era5&timezone=auto`,ms);j.src='ERA5';return j}
+  catch(e){try{return await powerDaily(lat,lon,start,end,vars)}catch(e2){console.warn('NASA POWER também falhou:',e2.message);throw e}}}
+async function powerDaily(lat,lon,start,end,vars){const s=start<'1981-01-01'?'1981-01-01':start;if(s>end)throw new Error('período anterior a 1981, fora da NASA POWER');
+  const j=await getJSON(`https://power.larc.nasa.gov/api/temporal/daily/point?parameters=${vars.map(v=>POWER_VAR[v]).join(',')}&community=AG&longitude=${lon}&latitude=${lat}&start=${s.replace(/-/g,'')}&end=${end.replace(/-/g,'')}&format=JSON&time-standard=LST`,120000);
+  const P=j.properties?.parameter,first=P&&P[POWER_VAR[vars[0]]];if(!first)throw new Error('resposta inválida da NASA POWER');
+  const days=Object.keys(first).sort(),daily={time:days.map(d=>`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`)};
+  vars.forEach(v=>{const c=P[POWER_VAR[v]]||{};daily[v]=days.map(d=>isF(c[d])&&c[d]>-990?c[d]:null)});
+  return{latitude:lat,longitude:lon,elevation:j.geometry?.coordinates?.[2],daily,src:'NASA POWER'}}
+const srcLabel=s=>s==='ERA5'?'ERA5 (~25 km)':'NASA POWER (~50 km, fonte reserva)';
+
+/* Previsão: Open-Meteo → MET Norway (global) → CPTEC/INPE via BrasilAPI (só Brasil). Todas viram o mesmo formato:
+   {src,current:{temperature_2m,relative_humidity_2m,cond},daily:{time,cond,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max},hourly:{time,temperature_2m,precipitation,precipitation_probability,relative_humidity_2m}|null} */
+async function fcOpenMeteo(loc){const f=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&timezone=auto&forecast_days=8&current=temperature_2m,relative_humidity_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability`,30000);
+  f.src='Open-Meteo';f.daily.cond=f.daily.weather_code.map(wmo);f.current.cond=wmo(f.current.weather_code);return f}
+const MET_TXT={clearsky:'Céu limpo',fair:'Predomínio de sol',partlycloudy:'Parcialmente nublado',cloudy:'Nublado',fog:'Nevoeiro',lightrain:'Chuva fraca',rain:'Chuva',heavyrain:'Chuva forte',
+  lightrainshowers:'Pancadas fracas',rainshowers:'Pancadas de chuva',heavyrainshowers:'Pancadas fortes',lightsleet:'Chuva com neve',sleet:'Chuva com neve',heavysleet:'Chuva com neve',lightsnow:'Neve fraca',snow:'Neve',heavysnow:'Neve forte'};
+const metTxt=c=>{if(!c)return'–';const b=c.replace(/_(day|night|polartwilight)$/,'');return/thunder/.test(b)?'Trovoadas':MET_TXT[b]||MET_TXT[b.replace(/showers$/,'')]||'–'};
+/* fuso aproximado pela longitude (round(lon/15)): acerta todos os fusos do Brasil continental; só usado quando a Open-Meteo, que informa o fuso, está fora */
+const tzGuess=lon=>Math.round(lon/15);
+const localIso=(utc,off)=>new Date(Date.parse(utc)+off*36e5).toISOString().slice(0,16);
+async function fcMet(loc){const j=await getJSON(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${(+loc.lat).toFixed(3)}&lon=${(+loc.lon).toFixed(3)}`,30000);
+  const ts=j.properties?.timeseries;if(!ts?.length)throw new Error('resposta vazia');const off=tzGuess(+loc.lon);
+  const H={time:[],temperature_2m:[],relative_humidity_2m:[],precipitation:[],precipitation_probability:[]},Dd={};
+  ts.forEach((x,i)=>{const t=localIso(x.time,off),d=t.slice(0,10),I=x.data.instant.details,n1=x.data.next_1_hours,n6=x.data.next_6_hours;
+    const step=i<ts.length-1?(Date.parse(ts[i+1].time)-Date.parse(x.time))/36e5:6,p=step<=1?n1?.details?.precipitation_amount:n6?.details?.precipitation_amount;
+    if(step<=1){H.time.push(t);H.temperature_2m.push(I.air_temperature);H.relative_humidity_2m.push(I.relative_humidity);H.precipitation.push(p??null);H.precipitation_probability.push(n1?.details?.probability_of_precipitation??null)}
+    const a=Dd[d]||(Dd[d]={tx:-99,tn:99,p:0,g:null,uv:null,sym:null,symH:99,rh:[],temp:[]});
+    for(const v of[I.air_temperature,n6?.details?.air_temperature_max]){if(isF(v))a.tx=Math.max(a.tx,v)}for(const v of[I.air_temperature,n6?.details?.air_temperature_min]){if(isF(v))a.tn=Math.min(a.tn,v)}
+    if(isF(p))a.p+=p;if(isF(I.wind_speed_of_gust))a.g=Math.max(a.g??0,I.wind_speed_of_gust*3.6);if(isF(I.ultraviolet_index_clear_sky))a.uv=Math.max(a.uv??0,I.ultraviolet_index_clear_sky);
+    a.rh.push(I.relative_humidity);a.temp.push(I.air_temperature);const hh=+t.slice(11,13),sym=(n6||n1)?.summary?.symbol_code;if(sym&&Math.abs(hh-12)<a.symH){a.sym=sym;a.symH=Math.abs(hh-12)}});
+  const days=Object.keys(Dd).sort().slice(0,8),c0=ts[0].data;
+  return{src:'MET Norway',hourly:H,current:{temperature_2m:c0.instant.details.air_temperature,relative_humidity_2m:c0.instant.details.relative_humidity,cond:metTxt((c0.next_1_hours||c0.next_6_hours)?.summary?.symbol_code)},
+    daily:{time:days,cond:days.map(d=>metTxt(Dd[d].sym)),temperature_2m_max:days.map(d=>Dd[d].tx>-99?Dd[d].tx:null),temperature_2m_min:days.map(d=>Dd[d].tn<99?Dd[d].tn:null),
+      precipitation_sum:days.map(d=>Math.round(Dd[d].p*10)/10),precipitation_probability_max:days.map(()=>null),wind_gusts_10m_max:days.map(d=>Dd[d].g),uv_index_max:days.map(d=>Dd[d].uv>0?Dd[d].uv:null),
+      /* pares (temperatura, umidade) de cada passo, para o índice de calor de dias sem dado horário */
+      pairs:days.map(d=>Dd[d].temp.map((t,k)=>[t,Dd[d].rh[k]]))}}}
+const UF={acre:'AC',alagoas:'AL',amapa:'AP',amazonas:'AM',bahia:'BA',ceara:'CE','distrito federal':'DF','espirito santo':'ES',goias:'GO',maranhao:'MA','mato grosso':'MT','mato grosso do sul':'MS','minas gerais':'MG',para:'PA',paraiba:'PB',parana:'PR',pernambuco:'PE',piaui:'PI','rio de janeiro':'RJ','rio grande do norte':'RN','rio grande do sul':'RS',rondonia:'RO',roraima:'RR','santa catarina':'SC','sao paulo':'SP',sergipe:'SE',tocantins:'TO'};
+const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const ufOf=admin=>{const a=String(admin||'').split(',')[0].trim();return/^[A-Z]{2}$/.test(a)?a:UF[fold(a)]||null};
+async function fcCptec(loc){if(!(loc.lat<6&&loc.lat>-34&&loc.lon>-74&&loc.lon<-34))throw new Error('fora do Brasil');
+  const name=fold(String(loc.name).replace(/^Ponto .*/,''));if(!name)throw new Error('precisa do nome da cidade');
+  const cs=await getJSON(`https://brasilapi.com.br/api/cptec/v1/cidade/${encodeURIComponent(name)}`,20000),uf=ufOf(loc.admin);
+  const c=cs.find(x=>fold(x.nome)===name&&(!uf||x.estado===uf))||(cs.length===1?cs[0]:null);if(!c)throw new Error('cidade não identificada no CPTEC');
+  const p=await getJSON(`https://brasilapi.com.br/api/cptec/v1/clima/previsao/${c.id}/6`,20000),D=p.clima||[];if(!D.length)throw new Error('previsão vazia');
+  return{src:'CPTEC/INPE',hourly:null,current:null,daily:{time:D.map(x=>x.data),cond:D.map(x=>x.condicao_desc||'–'),temperature_2m_max:D.map(x=>x.max),temperature_2m_min:D.map(x=>x.min),
+    precipitation_sum:D.map(()=>null),precipitation_probability_max:D.map(()=>null),wind_gusts_10m_max:D.map(()=>null),uv_index_max:D.map(x=>x.indice_uv>0?x.indice_uv:null)}}}
+async function fetchForecast(loc){const errs=[];
+  for(const[n,fn]of[['Open-Meteo',fcOpenMeteo],['MET Norway',fcMet],['CPTEC/INPE',fcCptec]]){try{const f=await fn(loc);f.failed=errs.slice();return f}catch(e){errs.push(`${n}: ${e.message}`)}}
+  throw new Error(errs.join('; '))}
+
+/* ---------- saúde: índice de calor (NOAA/NWS), UV (OMS), umidade (INMET/Defesa Civil), frio ---------- */
+function heatIndex(tc,rh){if(!isF(tc)||!isF(rh))return null;const T=tc*9/5+32;let hi=.5*(T+61+(T-68)*1.2+rh*.094);
+  if((hi+T)/2>=80){hi=-42.379+2.04901523*T+10.14333127*rh-.22475541*T*rh-.00683783*T*T-.05481717*rh*rh+.00122874*T*T*rh+.00085282*T*rh*rh-.00000199*T*T*rh*rh;
+    if(rh<13&&T>=80&&T<=112)hi-=((13-rh)/4)*Math.sqrt((17-Math.abs(T-95))/17);else if(rh>85&&T>=80&&T<=87)hi+=((rh-85)/10)*((87-T)/5)}
+  return(hi-32)*5/9}
+const HEAT=[[54,3,'Perigo extremo','insolação é altamente provável'],[41,3,'Perigo','câimbras e exaustão pelo calor são prováveis; insolação é possível com exposição prolongada'],
+  [32,2,'Cuidado extremo','câimbras, exaustão pelo calor e insolação são possíveis com exposição prolongada ou esforço'],[27,1,'Cuidado','cansaço fora do normal é possível com exposição prolongada ao sol ou esforço físico']];
+const UVS=[[11,2,'Extremo'],[8,1,'Muito alto'],[6,0,'Alto'],[3,0,'Moderado'],[0,0,'Baixo']];
+const HUM=[[12,3,'Emergência'],[20,2,'Alerta'],[30,1,'Atenção']];
+const COLD=[[0,3,'Frio extremo'],[5,2,'Frio intenso'],[10,1,'Frio']];
+/* um dia: sensação = maior entre índice de calor e temperatura do ar (no ar seco o índice fica abaixo da temperatura, mas o calor continua perigoso) */
+function healthDay(f,i){const D=f.daily,d=D.time[i];let hs=null,rh=null;
+  const pairs=D.pairs?.[i]||(f.hourly?f.hourly.time.map((t,k)=>t.startsWith(d)?[f.hourly.temperature_2m[k],f.hourly.relative_humidity_2m[k]]:null).filter(Boolean):[]);
+  pairs.forEach(([t,h])=>{if(!isF(t))return;const v=Math.max(t,heatIndex(t,h)??t);hs=hs==null?v:Math.max(hs,v);if(isF(h))rh=rh==null?h:Math.min(rh,h)});
+  const tx=D.temperature_2m_max[i],tn=D.temperature_2m_min[i],uv=D.uv_index_max[i];if(isF(tx))hs=Math.max(hs??tx,tx);
+  const heat=isF(hs)?HEAT.find(([th])=>hs>=th):null,uvc=isF(uv)?UVS.find(([th])=>uv>=th):null,hum=isF(rh)?HUM.find(([th])=>rh<=th):null,cold=isF(tn)?COLD.find(([th])=>tn<=th):null;
+  const parts=[heat&&{k:'calor',lvl:heat[1],txt:`Calor: ${heat[2].toLowerCase()} (sensação ${nf(hs,0)} °C)`},hum&&{k:'umidade',lvl:hum[1],txt:`Ar seco: ${hum[2].toLowerCase()} (umidade ${nf(rh,0)}%)`},
+    uvc&&uvc[1]&&{k:'uv',lvl:uvc[1],txt:`UV ${nf(uv,0)}: ${uvc[2].toLowerCase()}`},cold&&{k:'frio',lvl:cold[1],txt:`${cold[2]} (mínima ${nf(tn,0)} °C)`}].filter(Boolean).sort((a,b)=>b.lvl-a.lvl);
+  return{d,hs,rh,uv,tn,tx,heat,uvc,hum,cold,lvl:parts[0]?.lvl||0,parts}}
+const HZ=['Sem alerta','Atenção','Alto','Perigo'];
+/* quadro "Saúde amanhã": riscos, o que fazer, quem precisa de mais cuidado e sinais de alerta */
+const EFFECTS={calor:['Desidratação','Câimbras de calor','Exaustão pelo calor (tontura, fraqueza, suor intenso, náusea)','Insolação (emergência: pele quente, confusão, desmaio)','Piora de doenças do coração, dos rins e respiratórias'],
+  umidade:['Ressecamento da pele, dos lábios e dos olhos','Sangramento nasal','Piora de asma, rinite e bronquite','Mais risco de queimadas e fumaça'],
+  uv:['Queimaduras de sol em poucos minutos','Lesões nos olhos','A longo prazo, envelhecimento da pele e câncer de pele'],
+  frio:['Hipotermia em quem fica exposto','Piora de gripe, pneumonia e outras doenças respiratórias','Mais risco de infarto e AVC em pessoas com doenças do coração']};
+function renderHealth(){const f=S.fc,el=$('#health');if(!f?.daily||f.daily.time.length<2){el.hidden=true;return}el.hidden=false;
+  const H=healthDay(f,1),T=healthDay(f,0),dt=new Date(H.d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const act=new Set(H.parts.map(p=>p.k)),todo=[],who=new Set();
+  if(act.has('calor')){todo.push('Beba água ao longo do dia, mesmo sem sede, e mais do que o habitual. Quem tem restrição de líquidos por doença do coração ou dos rins deve seguir a orientação do seu médico.','Evite bebidas alcoólicas e muito açucaradas; prefira refeições leves, frutas e verduras.','Evite sol e esforço físico entre 10h e 16h; procure sombra e lugares ventilados.','Use roupas leves e claras, chapéu ou boné.','Nunca deixe crianças, idosos ou animais dentro de carros fechados.');
+    ['Idosos','Bebês e crianças pequenas','Gestantes','Pessoas com doenças do coração, dos rins, diabetes ou pressão alta','Trabalhadores ao ar livre e atletas','Pessoas em situação de rua'].forEach(x=>who.add(x))}
+  if(act.has('umidade')){todo.push('Umidifique o ambiente (bacia com água ou toalha molhada no quarto) e use soro fisiológico no nariz e nos olhos.','Evite exercícios ao ar livre nas horas mais secas, entre 10h e 16h.');['Pessoas com asma, rinite ou bronquite','Idosos','Bebês e crianças pequenas'].forEach(x=>who.add(x))}
+  if(isF(H.uv)&&H.uv>=3)todo.push(`Proteja-se do sol (UV ${nf(H.uv,0)}, ${H.uvc[2].toLowerCase()}): protetor solar FPS 30 ou mais, reaplicado a cada 2 horas, óculos escuros e chapéu.`);
+  if(act.has('frio')){todo.push('Agasalhe-se em camadas e proteja cabeça, mãos e pés.','Não use fogareiro ou braseiro em ambiente fechado (risco de intoxicação).','Se vir alguém dormindo na rua no frio, acione a assistência social ou a Defesa Civil (199).');['Idosos','Bebês','Pessoas em situação de rua','Pessoas com doenças respiratórias ou do coração'].forEach(x=>who.add(x))}
+  if(!todo.length)todo.push('Sem alerta de calor, frio ou ar seco para amanhã. Mantenha a hidratação habitual.');
+  const box=(t,v,s)=>`<div class="hbox"><small>${esc(t)}</small><b>${esc(v)}</b><small>${esc(s)}</small></div>`;
+  const eff=[...act].map(k=>`<li><b>${{calor:'Calor',umidade:'Ar seco',uv:'Sol (UV)',frio:'Frio'}[k]}:</b> ${esc(EFFECTS[k].join('; '))}.</li>`).join('');
+  el.className=`card health l${H.lvl}`;
+  el.innerHTML=`<h4>Saúde amanhã, ${esc(dt)}: <span class="hz hz${H.lvl}">${HZ[H.lvl]}</span></h4>
+    <p class="note" style="margin-top:2px">${H.parts.length?esc(H.parts.map(p=>p.txt).join(' · '))+'.':'Sem alerta de calor, frio ou ar seco.'} Hoje: ${T.parts.length?esc(T.parts.map(p=>p.txt).join(' · ')):'sem alerta'}.</p>
+    <div class="hgrid">${box('Sensação térmica máxima',isF(H.hs)?nf(H.hs,0)+' °C':'–',H.heat?`${H.heat[2]}: ${H.heat[3]}`:'sem risco de calor pela escala da NOAA')}
+      ${box('Índice UV máximo',isF(H.uv)?nf(H.uv,0):'–',H.uvc?H.uvc[2]+' (escala da OMS)':'indisponível nesta fonte')}
+      ${box('Umidade mínima',isF(H.rh)?nf(H.rh,0)+'%':'–',H.hum?`${H.hum[2]} (níveis do INMET e da Defesa Civil)`:isF(H.rh)?'adequada':'indisponível nesta fonte')}
+      ${box('Temperatura mínima',isF(H.tn)?nf(H.tn,0)+' °C':'–',H.cold?H.cold[2]:'sem risco de frio')}</div>
+    <div class="hcols">${eff?`<div><b>Riscos para a saúde</b><ul>${eff}</ul></div>`:''}<div><b>O que fazer</b><ul>${todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+      ${who.size?`<div><b>Quem precisa de mais cuidado</b><ul>${[...who].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>
+    ${act.has('calor')||act.has('frio')?`<div class="sos"><b>Sinais de alerta:</b> ${act.has('calor')?'tontura, dor de cabeça forte, náusea ou vômito, câimbras, pele quente e seca, confusão ou desmaio. Leve a pessoa para a sombra, molhe a pele, ofereça água se ela estiver consciente e':'tremores intensos, fala enrolada, sonolência ou confusão. Aqueça a pessoa aos poucos com cobertores e'} ligue para o <b>SAMU (192)</b>. Bombeiros: 193. Defesa Civil: 199.</div>`:''}
+    <p class="note">Orientação geral para a população, calculada com o índice de calor da NOAA (temperatura e umidade), o índice UV da OMS, os níveis de umidade do INMET e da Defesa Civil e a temperatura mínima. Previsão de ${esc(f.src)}. Não substitui atendimento médico nem os alertas oficiais.</p>`}
 const ENS_MODELS=['ecmwf_ifs025','gfs025','icon_seamless'];
 const MODEL_NAME={ecmwf_ifs025:'ECMWF IFS',gfs025:'NOAA GFS',icon_seamless:'DWD ICON'};
 async function fetchEnsemble(lat,lon){const b=`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${lat}&longitude=${lon}&timezone=auto&forecast_days=4`;
@@ -511,19 +630,20 @@ function ensembleDay(j,date){const H=j.hourly,idx=[];H.time.forEach((t,i)=>{if(t
   return{M,n:P.filter(isF).length,pr1:prob(P,x=>x>=1),pr10:prob(P,x=>x>=10),pr30:prob(P,x=>x>=30),pr50:prob(P,x=>x>=50),pMed:quant(P,.5),p90:quant(P,.9),
     txMed:quant(TX,.5),tx10:quant(TX,.1),tx90:quant(TX,.9),tnMed:quant(M.map(m=>m.tn),.5),TX,
     g60:prob(G,x=>x>=60),g80:prob(G,x=>x>=80),gMed:quant(G,.5),storm:storm.some(isF)?mean(storm):null}}
-async function loadForecast(){const tok=S.tok,{lat,lon}=S.loc;status('#stAm','Consultando previsões (Open-Meteo: ECMWF, GFS, ICON)...');
-  const fu=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&forecast_days=8&current=temperature_2m,relative_humidity_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max&hourly=temperature_2m,precipitation,precipitation_probability`;
-  const [f,e]=await Promise.allSettled([getJSON(fu),fetchEnsemble(lat,lon)]);if(tok!==S.tok)return;
-  const errs=[];if(f.status==='fulfilled')S.fc=f.value;else errs.push('previsão: '+f.reason.message);
-  if(e.status==='fulfilled')S.ens=e.value;else errs.push('ensemble: '+e.reason.message);
+async function loadForecast(){const tok=S.tok,loc=S.loc;status('#stAm','Consultando previsões (Open-Meteo, com MET Norway e CPTEC/INPE de reserva)...');
+  const [f,e]=await Promise.allSettled([fetchForecast(loc),fetchEnsemble(loc.lat,loc.lon)]);if(tok!==S.tok)return;
+  S.fcDone=true;S.fc=f.status==='fulfilled'?f.value:null;S.ens=e.status==='fulfilled'?e.value:null;
   const tomorrow=S.fc?.daily?.time?.[1]||(S.ens?.hourly?.time?.find(t=>t.slice(0,10)>S.ens.hourly.time[0].slice(0,10))||'').slice(0,10);
-  S.tomorrow=tomorrow;if(S.ens&&tomorrow)S.ensDay=ensembleDay(S.ens,tomorrow);
-  status('#stAm',errs.length?'Falha parcial: '+errs.join('; ')+'.':`Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`,errs.length,errs.length?loadForecast:null);
-  renderTomorrow();renderKpis()}
+  S.tomorrow=tomorrow;S.ensDay=S.ens&&tomorrow?ensembleDay(S.ens,tomorrow):null;
+  const hr=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});let msg,err=0;
+  if(!S.fc&&!S.ens){msg=`Nenhuma fonte de previsão respondeu agora (${f.reason.message}). Tente de novo em alguns minutos.`;err=1}
+  else{const parts=[];if(S.fc)parts.push(S.fc.failed.length?`previsão de ${S.fc.src}, fonte reserva (${S.fc.failed.map(x=>x.split(':')[0]).join(' e ')} fora do ar)`:`previsão de ${S.fc.src}`);
+    else parts.push('previsão diária indisponível');parts.push(S.ens?'probabilidades do ensemble da Open-Meteo':'probabilidades indisponíveis ('+e.reason.message+')');msg=`Atualizado às ${hr}: ${parts.join('; ')}.`}
+  status('#stAm',msg,err,err||!S.ens||S.fc?.failed?.length?loadForecast:null);renderTomorrow();renderKpis()}
 const lvl=p=>!isF(p)?0:p>=.6?3:p>=.3?2:p>=.1?1:0;
 const LVL=['baixo','atenção','alto','muito alto'];
 function renderTomorrow(){const e=S.ensDay,f=S.fc,d=S.tomorrow;S.tx=txClim();
-  if(d){const dt=new Date(d+'T12:00:00');$('#amTitle').textContent='Previsão probabilística para amanhã, '+dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}
+  if(d){const dt=new Date(d+'T12:00:00');$('#amTitle').textContent=(e?'Previsão probabilística para amanhã, ':'Previsão para amanhã, ')+dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}
   /* calor: só usa o limiar fixo de 35 °C se o P95 da época falhar; enquanto carrega, não mostra risco (evita alarme falso) */
   if(e){const heatTh=S.tx?.p95,heatWait=!isF(heatTh)&&!S.txFail,heatP=isF(heatTh)?prob(e.TX,x=>x>=heatTh):heatWait?null:prob(e.TX,x=>x>=35);
     const R=[['Chuva (≥ 1 mm)',e.pr1,`mediana ${nf(e.pMed)} mm`,0],['Chuva forte (≥ 30 mm)',e.pr30,`em 10% dos membros passa de ${nf(e.p90,0)} mm`,1],['Chuva extrema (≥ 50 mm)',e.pr50,'limiar de alagamentos e deslizamentos',1],
@@ -537,16 +657,22 @@ function renderTomorrow(){const e=S.ensDay,f=S.fc,d=S.tomorrow;S.tx=txClim();
     $('#histNote').textContent=`${e.n} membros válidos. Mínimo ${nf(quant(P,0))} mm, máximo ${nf(quant(P,1))} mm.`;
     const byM=ENS_MODELS.map(m=>{const g=e.M.filter(x=>x.model===m);const p=g.map(x=>x.p),t=g.map(x=>x.tx);return{m,n:p.filter(isF).length,pr:prob(p,x=>x>=1),pm:quant(p,.5),tx:quant(t,.5)}}).filter(r=>r.n);
     $('#tModels').innerHTML='<thead><tr><th>Modelo</th><th class="n">Membros</th><th class="n">Chance de chuva</th><th class="n">Chuva mediana</th><th class="n">Máxima mediana</th></tr></thead><tbody>'+byM.map(r=>`<tr><td>${esc(MODEL_NAME[r.m])}</td><td class="n">${r.n}</td><td class="n">${pc(r.pr)}</td><td class="n">${nf(r.pm)} mm</td><td class="n">${nf(r.tx)} °C</td></tr>`).join('')+'</tbody>'}
-  else $('#risks').innerHTML='<p class="note">Ensemble indisponível no momento.</p>';
-  if(f&&f.daily){const D=f.daily;$('#t7').innerHTML='<thead><tr><th>Dia</th><th>Condição</th><th class="n">Mín/Máx</th><th class="n">Chuva</th><th class="n">Chance</th><th class="n">Rajada</th><th class="n">UV</th></tr></thead><tbody>'+
-      D.time.slice(1,8).map((t,j)=>{const i=j+1;const dt=new Date(t+'T12:00:00');return`<tr><td>${esc(dt.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}))}</td><td>${esc(wmo(D.weather_code[i]))}</td><td class="n">${nf(D.temperature_2m_min[i],0)} / ${nf(D.temperature_2m_max[i],0)} °C</td><td class="n">${nf(D.precipitation_sum[i])} mm</td><td class="n">${isF(D.precipitation_probability_max[i])?D.precipitation_probability_max[i]+'%':'–'}</td><td class="n">${nf(D.wind_gusts_10m_max[i],0)} km/h</td><td class="n">${nf(D.uv_index_max[i],0)}</td></tr>`}).join('')+'</tbody>';
+  else if(f?.daily?.time?.length>1){const D=f.daily,i=1;S.charts.cHist?.destroy();delete S.charts.cHist;$('#histNote').textContent='Ensemble indisponível no momento.';$('#tModels').innerHTML='';
+    $('#risks').innerHTML=`<p class="note" style="grid-column:1/-1">Probabilidades por ensemble indisponíveis no momento. Abaixo, a previsão de ${esc(f.src)} para amanhã.</p>`+
+      [['Condição',D.cond[i],''],['Máxima',isF(D.temperature_2m_max[i])?nf(D.temperature_2m_max[i],0)+' °C':'–',isF(D.temperature_2m_min[i])?`mínima ${nf(D.temperature_2m_min[i],0)} °C`:''],
+       ['Chuva prevista',isF(D.precipitation_sum[i])?nf(D.precipitation_sum[i])+' mm':'–',isF(D.precipitation_probability_max[i])?`chance ${D.precipitation_probability_max[i]}%`:''],
+       ['Rajada máxima',isF(D.wind_gusts_10m_max[i])?nf(D.wind_gusts_10m_max[i],0)+' km/h':'–','']].map(([t,v,x])=>`<div class="rk lv0"><span>${esc(t)}</span><b>${esc(v)}</b><span>${esc(x)}</span></div>`).join('')}
+  else $('#risks').innerHTML='<p class="note">Previsão indisponível no momento.</p>';
+  if(f&&f.daily){const D=f.daily,opt=(v,u,d=0)=>isF(v)?nf(v,d)+u:'–';$('#t7').innerHTML='<thead><tr><th>Dia</th><th>Condição</th><th class="n">Mín/Máx</th><th class="n">Chuva</th><th class="n">Chance</th><th class="n">Rajada</th><th class="n">UV</th><th>Saúde</th></tr></thead><tbody>'+
+      D.time.slice(1,8).map((t,j)=>{const i=j+1,dt=new Date(t+'T12:00:00'),h=healthDay(f,i);return`<tr><td>${esc(dt.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}))}</td><td>${esc(D.cond[i])}</td><td class="n">${opt(D.temperature_2m_min[i],'')} / ${opt(D.temperature_2m_max[i],' °C')}</td><td class="n">${opt(D.precipitation_sum[i],' mm',1)}</td><td class="n">${isF(D.precipitation_probability_max[i])?D.precipitation_probability_max[i]+'%':'–'}</td><td class="n">${opt(D.wind_gusts_10m_max[i],' km/h')}</td><td class="n">${opt(D.uv_index_max[i],'')}</td><td class="hcell"><span class="hz hz${h.lvl}">${HZ[h.lvl]}</span>${h.parts.length?`<small>${esc(h.parts.map(p=>p.txt).join('; '))}</small>`:''}</td></tr>`}).join('')+'</tbody>';
+    if(!f.hourly){S.charts.c72?.destroy();delete S.charts.c72;$('#n72').textContent=`A fonte em uso agora (${f.src}) não tem previsão hora a hora.`}else{$('#n72').textContent=f.src==='Open-Meteo'?'':`Fonte: ${f.src}.`;
     const H=f.hourly,now=Date.now();let s=H.time.findIndex(t=>new Date(t).getTime()>=now-36e5);if(s<0)s=0;const sl=a=>a.slice(s,s+72);
     mk('c72',{data:{labels:sl(H.time).map(t=>{const d=new Date(t);return d.getHours()===0?d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit'}):d.getHours()+'h'}),datasets:[
       {type:'bar',label:'Chuva (mm/h)',data:sl(H.precipitation),backgroundColor:COL.wet,yAxisID:'y1',order:2},
       {type:'line',label:'Temperatura (°C)',data:sl(H.temperature_2m),borderColor:'#f7e463',pointRadius:0,borderWidth:2,yAxisID:'y',order:1},
-      {type:'line',label:'Chance de chuva (%)',data:sl(H.precipitation_probability),borderColor:'#8d97c4',borderDash:[4,4],pointRadius:0,borderWidth:1.5,yAxisID:'y2',order:0}]},
-      options:{interaction:{mode:'index',intersect:false},scales:{x:{ticks:{maxTicksLimit:12,autoSkip:true}},y:{position:'left',title:{display:true,text:'°C'}},y1:{position:'right',beginAtZero:true,title:{display:true,text:'mm/h'},grid:{display:false}},y2:{display:false,min:0,max:100}}}})}
-  renderTomClim()}
+      ...(H.precipitation_probability.some(isF)?[{type:'line',label:'Chance de chuva (%)',data:sl(H.precipitation_probability),borderColor:'#8d97c4',borderDash:[4,4],pointRadius:0,borderWidth:1.5,yAxisID:'y2',order:0}]:[])]},
+      options:{interaction:{mode:'index',intersect:false},scales:{x:{ticks:{maxTicksLimit:12,autoSkip:true}},y:{position:'left',title:{display:true,text:'°C'}},y1:{position:'right',beginAtZero:true,title:{display:true,text:'mm/h'},grid:{display:false}},y2:{display:false,min:0,max:100}}}})}}
+  renderHealth();renderTomClim()}
 function renderTomClim(){const D=S.daily,d=S.tomorrow,e=S.ensDay;if(!D||!d)return;
   const doy=s=>{const y=+s.slice(0,4),m=+s.slice(5,7)-1,dd=+s.slice(8,10);return(Date.UTC(y,m,dd)-Date.UTC(y,0,1))/864e5};const t0=doy(d);
   const P=[];D.time.forEach((t,i)=>{const y=+t.slice(0,4);if(y<1991||y>2020)return;const x=Math.abs(doy(t)-t0);if(Math.min(x,365-x)<=7)P.push(D.p[i])});
@@ -558,7 +684,7 @@ function renderTomClim(){const D=S.daily,d=S.tomorrow,e=S.ensDay;if(!D||!d)retur
   <tr><td>Dia extremo (percentil 99)</td><td class="n">${nf(p99)} mm</td><td class="n">${e?pc(prob(e.M.map(m=>m.p),x=>x>=p99)):'–'}</td></tr>`;
   if(S.tx)h+=`<tr><td>Temperatura máxima típica</td><td class="n">${nf(S.tx.med)} °C</td><td class="n">${nf(e?.txMed)} °C</td></tr><tr><td>Máxima muito alta (percentil 95)</td><td class="n">${nf(S.tx.p95)} °C</td><td class="n">${e?pc(prob(e.TX,x=>x>=S.tx.p95)):'–'}</td></tr>`;
   h+='</tbody></table></div>';
-  if(e&&isF(pr1)){const r=e.pr1/Math.max(pr1,.01);h+=`<p class="note">Janela de ±7 dias em torno de ${esc(d.slice(8,10)+'/'+d.slice(5,7))}, anos 1991 a 2020 (ERA5, ${P.length} dias). A chance de chuva amanhã está ${r>1.3?'acima':r<.7?'abaixo':'próxima'} da frequência normal desta época.</p>`}
+  if(e&&isF(pr1)){const r=e.pr1/Math.max(pr1,.01);h+=`<p class="note">Janela de ±7 dias em torno de ${esc(d.slice(8,10)+'/'+d.slice(5,7))}, anos 1991 a 2020 (${D.src==='ERA5'?'ERA5':'NASA POWER'}, ${P.length} dias). A chance de chuva amanhã está ${r>1.3?'acima':r<.7?'abaixo':'próxima'} da frequência normal desta época.</p>`}
   $('#climTom').innerHTML=h}
 
 /* ---------- série histórica (ERA5) ---------- */
@@ -577,16 +703,16 @@ function drought(mon){const ks=Object.keys(mon.P).map(Number).sort((a,b)=>a-b);l
   const pct=r.filter(x=>x<=cur).length/r.length;
   const label=pct<.1?'muito abaixo do normal':pct<.2?'abaixo do normal (seca)':pct<.33?'ligeiramente abaixo':pct>.9?'muito acima do normal':pct>.67?'acima do normal':'dentro do normal';
   return{cur,ratio:cur/m,pct,label,lab:`${MES[(k+10)%12]} a ${MES[k%12]} ${Math.floor(k/12)}`}}
-async function loadClimate(){const tok=S.tok,loc=S.loc,key=loc.lat.toFixed(3)+','+loc.lon.toFixed(3);status('#stEn','Baixando série diária ERA5 desde 1950 (pode levar alguns segundos)...');
+async function loadClimate(){const tok=S.tok,loc=S.loc,key=loc.lat.toFixed(3)+','+loc.lon.toFixed(3);status('#stEn','Baixando a série histórica diária desde 1950 (pode levar alguns segundos)...');
   try{let D=S.cache.get(key);
     if(!D){const end=iso(new Date(Date.now()-7*864e5));
-      const j=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=1950-01-01&end_date=${end}&daily=precipitation_sum,temperature_2m_mean&models=era5&timezone=auto`,120000);
-      D={time:j.daily.time,p:pick(j.daily,'precipitation_sum'),t:pick(j.daily,'temperature_2m_mean'),elev:j.elevation,end};S.cache.set(key,D)}
+      const j=await archive(loc.lat,loc.lon,'1950-01-01',end,['precipitation_sum','temperature_2m_mean']);
+      D={time:j.daily.time,p:pick(j.daily,'precipitation_sum'),t:pick(j.daily,'temperature_2m_mean'),elev:j.elevation,end,src:j.src};S.cache.set(key,D)}
     if(tok!==S.tok)return;S.daily=D;S.mon=monthly(D);
-    status('#stEn',`ERA5 de 01/01/1950 a ${D.end.split('-').reverse().join('/')}, célula de ~25 km${isF(D.elev)?', altitude '+nf(D.elev,0)+' m':''}.`);
+    status('#stEn',D.src==='ERA5'?`ERA5 de ${D.time[0].split('-').reverse().join('/')} a ${D.end.split('-').reverse().join('/')}, célula de ~25 km${isF(D.elev)?', altitude '+nf(D.elev,0)+' m':''}.`:`Open-Meteo indisponível: usando a fonte reserva NASA POWER (grade de ~50 km), de ${D.time[0].split('-').reverse().join('/')} a ${D.end.split('-').reverse().join('/')}. Antes de 1981 não há dados nessa fonte, então as análises usam menos anos.`);
     renderKpis();renderTomClim();if(S.tab==='enso')renderEnso();loadTx(tok,loc)}
   catch(e){if(tok===S.tok){S.txFail=true;if(S.ensDay)renderTomorrow();status('#stEn','Não foi possível carregar a série histórica: '+e.message+'.',1,loadClimate)}}}
-async function loadTx(tok,loc){try{const j=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=1991-01-01&end_date=2020-12-31&daily=temperature_2m_max&models=era5&timezone=auto`,90000);
+async function loadTx(tok,loc){try{const j=await archive(loc.lat,loc.lon,'1991-01-01','2020-12-31',['temperature_2m_max'],90000);
   if(tok!==S.tok)return;S.txRaw={T:j.daily.time,X:pick(j.daily,'temperature_2m_max')};if(S.ensDay)renderTomorrow()}catch{if(tok===S.tok){S.txFail=true;if(S.ensDay)renderTomorrow()}}}
 function txClim(){if(!S.txRaw||!S.tomorrow)return null;const{T,X}=S.txRaw,v=[];
   const doy=s=>(Date.UTC(2001,+s.slice(5,7)-1,+s.slice(8,10))-Date.UTC(2001,0,1))/864e5,d0=doy(S.tomorrow);
@@ -616,10 +742,10 @@ function renderEnso(){const mon=S.mon;if(!mon)return;const kind=$('#selVar').val
   mk('cOni',{type:'bar',data:{labels:ks.map(oniLab),datasets:[{data:ks.map(k=>ONI[k]),backgroundColor:ks.map(k=>PHASE[k]==='EN'?COL.EN:PHASE[k]==='LN'?COL.LN:'#56608f'),barPercentage:1,categoryPercentage:1}]},
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`ONI ${sg(c.raw,2)} °C · ${phaseName(PHASE[ks[c.dataIndex]])}`}}},scales:{x:{ticks:{autoSkip:false,maxRotation:0,callback:(val,i)=>ks[i]%12===0&&Math.floor(ks[i]/12)%10===0?String(Math.floor(ks[i]/12)):''},grid:{display:false}},y:{title:{display:true,text:'°C'}}}}});
   /* análogos */
-  const an=analogYears(type,th),last=Math.floor(ONI_LAST/12),Y0=(ONI_LAST%12)>=5?last:last-1,offs=[...Array(12).keys()],lab=offs.map(o=>MES[(8+o)%12]);
+  const y0d=Math.floor(Math.min(...Object.keys(mon.P).map(Number))/12),an=analogYears(type,th).filter(a=>a.y>=y0d),last=Math.floor(ONI_LAST/12),Y0=(ONI_LAST%12)>=5?last:last-1,offs=[...Array(12).keys()],lab=offs.map(o=>MES[(8+o)%12]);
   const tName=type==='EN'?'El Niño':'La Niña';
   $('#hAn').textContent=`O que aconteceu em ${loc} nos ${tName}s com pico ${type==='EN'?'≥ +':'≤ −'}${nf(th,1)} °C`;
-  if(!an.length){$('#anIntro').textContent='Nenhum evento com essa intensidade desde 1950. Reduza a intensidade mínima.';S.charts.cAn?.destroy();$('#tAn').innerHTML=''}
+  if(!an.length){$('#anIntro').textContent=`Nenhum evento com essa intensidade desde ${y0d}. Reduza a intensidade mínima.`;S.charts.cAn?.destroy();$('#tAn').innerHTML=''}
   else{const sv=(y,m,season)=>{const k=y*12+m;return aval(season?seasA[k]:monA[k],kind)};
     const stm=[[9,'set–nov',0],[0,'dez–fev',1],[3,'mar–mai',1],[6,'jun–ago',1]].map(([m,l,dy])=>{const vals=an.map(a=>sv(a.y+dy,m,true)).filter(isF);if(!vals.length)return'';
       const below=vals.filter(x=>x<0).length;return`${l}: ${kind==='P'?'abaixo do normal':'mais fria que o normal'} em ${below} de ${vals.length} (mediana ${sg(quant(vals,.5),kind==='P'?0:1)}${unit})`}).filter(Boolean);
@@ -681,10 +807,10 @@ let RG;try{RG=JSON.parse(localStorage.getItem('sent:rglist')||'null')}catch{}if(
 const saveRg=()=>{try{localStorage.setItem('sent:rglist',JSON.stringify(RG))}catch{}};
 const rgRes=new Map();let rgBusy=false;
 async function rgMonthly(loc){const key=`sent:rg1:${(+loc.lat).toFixed(2)},${(+loc.lon).toFixed(2)}`,stamp=new Date().toISOString().slice(0,7);
-  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.s===stamp&&c.cell)return{P:c.P,cell:c.cell,cached:true}}catch{}
-  const end=iso(new Date(Date.now()-7*864e5)),u=`https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=1979-01-01&end_date=${end}&daily=precipitation_sum&models=era5&timezone=auto`;
-  let j;try{j=await getJSON(u,90000)}catch(e){if(!(e instanceof LimitErr)||e.kind!=='minute')throw e;status('#stRg','Limite por minuto da Open-Meteo atingido; aguardando 65 s para continuar...');await sleep(65000);j=await getJSON(u,90000)}
-  const P=monthly({time:j.daily.time,p:pick(j.daily,'precipitation_sum')}).P,cell=[j.latitude,j.longitude];try{localStorage.setItem(key,JSON.stringify({s:stamp,P,cell}))}catch{}return{P,cell,cached:false}}
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.s===stamp&&'cell' in c)return{P:c.P,cell:c.cell,src:c.src||'ERA5',cached:true}}catch{}
+  const end=iso(new Date(Date.now()-7*864e5)),get=()=>archive(loc.lat,loc.lon,'1979-01-01',end,['precipitation_sum'],90000);
+  let j;try{j=await get()}catch(e){if(!(e instanceof LimitErr)||e.kind!=='minute')throw e;status('#stRg','Limite por minuto da Open-Meteo atingido; aguardando 65 s para continuar...');await sleep(65000);j=await get()}
+  const P=monthly({time:j.daily.time,p:pick(j.daily,'precipitation_sum')}).P,cell=j.src==='ERA5'?[j.latitude,j.longitude]:null,src=j.src;try{localStorage.setItem(key,JSON.stringify({s:stamp,P,cell,src}))}catch{}return{P,cell,src,cached:false}}
 function rgMetrics(P,m,lag){const{A}=anom({P},'P',true);const c=pearson(...(()=>{const x=[],y=[];for(let yr=1979;yr<=2030;yr++){const k=yr*12+m;if(A[k]&&isF(ONI[k-lag])){x.push(ONI[k-lag]);y.push(A[k].a)}}return[x,y]})());
   const g=compMonths(A,lag,'P')[m];return{r:c.r,p:c.p,n:c.n,ens:mean(g.ENs),nEns:g.ENs.length,ensLow:g.ENs.filter(x=>x<0).length,ln:mean(g.LN),nLn:g.LN.length,lnLow:g.LN.filter(x=>x<0).length}}
 const rColor=r=>{if(!isF(r))return'#56608f';const t=Math.max(-1,Math.min(1,r/0.7));return t<0?`rgb(${Math.round(141+(217-141)*-t)},${Math.round(151+(164-151)*-t)},${Math.round(196+(65-196)*-t)})`:`rgb(${Math.round(141+(79-141)*t)},${Math.round(151+(193-151)*t)},${Math.round(196+(198-196)*t)})`};
@@ -699,11 +825,11 @@ function renderRgOutlook(m,lag){const k=rgTarget(lag),v=ONI[ONI_LAST],ph=PHASE[O
   else h+=`Com ${lag} ${lag>1?'meses':'mês'} de antecedência, ele aponta para <b>${esc(seasLab(m))} (${esc(seasSpan(k))})</b>. ${col?`Na tabela, a coluna <b>${col==='El Niño'?'El Niño forte':esc(col)}</b> mostra o que aconteceu com a chuva dessa estação em anos parecidos com o atual: é a perspectiva de cada cidade. Correlação significativa (p &lt; 0,05) indica sinal mais confiável.`:'Com ENOS neutro, o ONI quase não ajuda a prever a chuva dessa estação.'} É tendência estatística, não previsão do tempo.</p>`;
   if(lag&&k%12!==m)h+=`<button type="button" class="ghost sm" id="rgGo">Ver ${esc(seasLab(k%12))}</button>`;
   $('#rgOut').innerHTML=h;$('#rgGo')?.addEventListener('click',()=>{$('#rgSeason').value=String(k%12);renderRg()})}
-function renderRg(){const m=+$('#rgSeason').value,lag=+$('#rgLag').value;renderRgOutlook(m,lag);const rows=RG.map((l,i)=>{const R=rgRes.get(l.lat+','+l.lon);return{l,i,cell:R?.cell,mt:R?rgMetrics(R.P,m,lag):null}});
+function renderRg(){const m=+$('#rgSeason').value,lag=+$('#rgLag').value;renderRgOutlook(m,lag);const rows=RG.map((l,i)=>{const R=rgRes.get(l.lat+','+l.lon);return{l,i,cell:R?.cell,src:R?.src,mt:R?rgMetrics(R.P,m,lag):null}});
   const cellOwner=new Map(),same=new Map();rows.forEach(({l,cell})=>{if(!cell)return;const ck=cell.join(',');if(cellOwner.has(ck))same.set(l,cellOwner.get(ck));else cellOwner.set(ck,l.name)});
   const sorted=rows.slice().sort((a,b)=>(a.mt?.r??9)-(b.mt?.r??9));
   $('#tRg').innerHTML=`<thead><tr><th>Local</th><th class="n">r (ONI × chuva ${seasLab(m)})</th><th class="n">El Niño forte (média · anos abaixo do normal)</th><th class="n">La Niña (média · anos abaixo do normal)</th><th class="n">Significância</th><th></th></tr></thead><tbody>`+
-    sorted.map(({l,i,mt})=>`<tr><td>${esc(l.name)}${same.has(l)?`<br><small class="note">mesma célula de chuva do ERA5 que ${esc(same.get(l))}</small>`:''}</td><td class="n" style="color:${mt&&isF(mt.r)?rColor(mt.r):'var(--mut)'}">${mt?nf(mt.r,2):'–'}</td><td class="n ${mt?.ens<0?'neg':'pos'}">${mt&&isF(mt.ens)?sg(mt.ens,0)+'% · '+mt.ensLow+' de '+mt.nEns+' abaixo':'–'}</td><td class="n ${mt?.ln<0?'neg':'pos'}">${mt&&isF(mt.ln)?sg(mt.ln,0)+'% · '+mt.lnLow+' de '+mt.nLn+' abaixo':'–'}</td><td class="n">${mt&&isF(mt.p)?(mt.p<.05?'p < 0,05':'não significativa'):'–'}</td><td><button type="button" class="ghost sm" data-rm="${i}" aria-label="Remover ${esc(l.name)}">Remover</button></td></tr>`).join('')+'</tbody>';
+    sorted.map(({l,i,mt,src})=>`<tr><td>${esc(l.name)}${src&&src!=='ERA5'?'<br><small class="note">fonte: NASA POWER (reserva)</small>':''}${same.has(l)?`<br><small class="note">mesma célula de chuva do ERA5 que ${esc(same.get(l))}</small>`:''}</td><td class="n" style="color:${mt&&isF(mt.r)?rColor(mt.r):'var(--mut)'}">${mt?nf(mt.r,2):'–'}</td><td class="n ${mt?.ens<0?'neg':'pos'}">${mt&&isF(mt.ens)?sg(mt.ens,0)+'% · '+mt.ensLow+' de '+mt.nEns+' abaixo':'–'}</td><td class="n ${mt?.ln<0?'neg':'pos'}">${mt&&isF(mt.ln)?sg(mt.ln,0)+'% · '+mt.lnLow+' de '+mt.nLn+' abaixo':'–'}</td><td class="n">${mt&&isF(mt.p)?(mt.p<.05?'p < 0,05':'não significativa'):'–'}</td><td><button type="button" class="ghost sm" data-rm="${i}" aria-label="Remover ${esc(l.name)}">Remover</button></td></tr>`).join('')+'</tbody>';
   stackLabels($('#tRg'));$('#tRg').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{RG.splice(+b.dataset.rm,1);saveRg();renderRg()});
   const done=sorted.filter(x=>x.mt&&isF(x.mt.r));
   if(done.length)mk('cRg',{type:'bar',data:{labels:done.map(x=>x.l.name),datasets:[{label:'r',data:done.map(x=>x.mt.r),backgroundColor:done.map(x=>rColor(x.mt.r)),borderRadius:3}]},
@@ -714,9 +840,9 @@ $('#rgAdd').onclick=()=>{if(S.loc)addRg({name:S.loc.name,lat:+(+S.loc.lat).toFix
 $('#rgReset').onclick=()=>{RG=RG_DEFAULT.slice();saveRg();renderRg()};
 $('#rgRun').onclick=async()=>{if(rgBusy)return;rgBusy=true;$('#rgRun').disabled=true;
   try{for(let i=0;i<RG.length;i++){const l=RG[i],key=l.lat+','+l.lon;if(rgRes.has(key))continue;status('#stRg',`Consultando ${l.name} (${i+1} de ${RG.length})...`);
-      try{const r=await rgMonthly(l);rgRes.set(key,{P:r.P,cell:r.cell});renderRg();if(!r.cached&&i<RG.length-1)await sleep(15000)}catch(e){status('#stRg',`${l.name}: ${e.message}.`,1);if(e instanceof LimitErr)return;await sleep(2000)}}
+      try{const r=await rgMonthly(l);rgRes.set(key,{P:r.P,cell:r.cell,src:r.src});renderRg();if(!r.cached&&i<RG.length-1)await sleep(15000)}catch(e){status('#stRg',`${l.name}: ${e.message}.`,1);if(e instanceof LimitErr)return;await sleep(2000)}}
     status('#stRg',`Pronto: ${[...rgRes.keys()].length} locais calculados.`)}finally{rgBusy=false;$('#rgRun').disabled=false}};
-RG.forEach(l=>{try{const c=JSON.parse(localStorage.getItem(`sent:rg1:${(+l.lat).toFixed(2)},${(+l.lon).toFixed(2)}`)||'null');if(c)rgRes.set(l.lat+','+l.lon,{P:c.P,cell:c.cell})}catch{}});
+RG.forEach(l=>{try{const c=JSON.parse(localStorage.getItem(`sent:rg1:${(+l.lat).toFixed(2)},${(+l.lon).toFixed(2)}`)||'null');if(c)rgRes.set(l.lat+','+l.lon,{P:c.P,cell:c.cell,src:c.src||'ERA5'})}catch{}});
 /* padrão: 3 meses de antecedência e a estação para a qual o ONI atual aponta */
 $('#rgLag').value='3';$('#rgSeason').value=String(rgTarget(3)%12);
 cityPicker($('#rgPick'),l=>addRg(l));
@@ -738,10 +864,9 @@ function hyMonthly(j){const D=j.daily,P=pick(D,'precipitation_sum'),TM=pick(D,'t
     a[0]+=P[i];a[1]+=TM[i];a[2]+=TX[i];a[3]+=TN[i];a[4]=Math.max(a[4],TX[i]);a[5]=Math.min(a[5],TN[i]);if(TX[i]>=35)a[6]++;if(P[i]>=30)a[7]++;a[8]++});
   for(const k in M){const a=M[k];a[1]/=a[8];a[2]/=a[8];a[3]/=a[8];M[k]=a.map(x=>Math.round(x*100)/100)}return M}
 async function hyWait(sec,msg){for(let s=sec;s>0;s--){status('#stHy',`${msg} em ${s} s...`);await sleep(1000)}}
-async function hyFetch(l){const end=iso(new Date(Date.now()-7*864e5)),
-  u=`https://archive-api.open-meteo.com/v1/archive?latitude=${l.lat}&longitude=${l.lon}&start_date=1991-01-01&end_date=${end}&daily=precipitation_sum,temperature_2m_mean,temperature_2m_max,temperature_2m_min&models=era5&timezone=auto`;
-  let j;try{j=await getJSON(u,120000)}catch(e){if(!(e instanceof LimitErr)||e.kind!=='minute')throw e;await hyWait(65,`Limite por minuto da Open-Meteo atingido; nova tentativa para ${l.name}`);j=await getJSON(u,120000)}
-  const c={s:hyStamp(),end,cell:[j.latitude,j.longitude],elev:j.elevation,M:hyMonthly(j)};try{localStorage.setItem(hyKey(l),JSON.stringify(c))}catch{}hyRes.set(hyKey(l),c);return c}
+async function hyFetch(l){const end=iso(new Date(Date.now()-7*864e5)),get=()=>archive(l.lat,l.lon,'1991-01-01',end,['precipitation_sum','temperature_2m_mean','temperature_2m_max','temperature_2m_min'],120000);
+  let j;try{j=await get()}catch(e){if(!(e instanceof LimitErr)||e.kind!=='minute')throw e;await hyWait(65,`Limite por minuto da Open-Meteo atingido; nova tentativa para ${l.name}`);j=await get()}
+  const c={s:hyStamp(),end,src:j.src,cell:j.src==='ERA5'?[j.latitude,j.longitude]:null,elev:j.elevation,M:hyMonthly(j)};try{localStorage.setItem(hyKey(l),JSON.stringify(c))}catch{}hyRes.set(hyKey(l),c);return c}
 async function hyLoadAll(){if(hyBusy)return;hyBusy=true;
   try{let fetched=0;for(let i=0;i<HY.length;i++){const l=HY[i],c=hyRes.get(hyKey(l));if(c&&c.s===hyStamp())continue;
       if(fetched)await hyWait(60,`Pausa para o limite gratuito da Open-Meteo; ${l.name} será consultada`);
@@ -772,7 +897,7 @@ function addHy(l){if(HY.some(x=>x.lat===l.lat&&x.lon===l.lon)){status('#stHy',`$
 function renderHy(){const v=$('#hyVar').value,mode=$('#hyMode').value,V=HY_VARS[v],ys=hyYears(),anomP=mode==='anom'&&v==='p',unit=anomP?'%':V.u,dd=anomP?0:V.d;
   const fmt=x=>!isF(x)?'–':(mode==='anom'?sg(x,dd):nf(x,dd))+(unit==='dias'?'':' '+unit).replace(' %','%');
   const cls=x=>mode!=='anom'||!isF(x)||Math.abs(x)<1e-9?'':V.temp?(x>0?'hot':'cold'):(x>0?'pos':'neg');
-  $('#hyChips').innerHTML=HY.length?HY.map((l,i)=>`<span class="chip">${esc(l.name)}${l.admin?` <small>${esc(l.admin)}</small>`:''}<button type="button" class="x" data-i="${i}" aria-label="Remover ${esc(l.name)} da comparação">×</button></span>`).join(''):'<span class="note">Nenhuma cidade ainda: adicione abaixo.</span>';
+  $('#hyChips').innerHTML=HY.length?HY.map((l,i)=>`<span class="chip">${esc(l.name)}${l.admin?` <small>${esc(l.admin)}</small>`:''}${hyRes.get(hyKey(l))?.src==='NASA POWER'?' <small>(NASA POWER)</small>':''}<button type="button" class="x" data-i="${i}" aria-label="Remover ${esc(l.name)} da comparação">×</button></span>`).join(''):'<span class="note">Nenhuma cidade ainda: adicione abaixo.</span>';
   $('#hyChips').querySelectorAll('.x').forEach(b=>b.onclick=()=>{HY.splice(+b.dataset.i,1);saveHy();renderHy()});
   const sugg=[...(S.loc?[{name:S.loc.name,lat:+(+S.loc.lat).toFixed(3),lon:+(+S.loc.lon).toFixed(3),admin:S.loc.admin||''}]:[]),...PRESETS.map(p=>({name:p.name,lat:p.lat,lon:p.lon,admin:p.admin}))]
     .filter((l,i,a)=>!HY.some(x=>Math.abs(x.lat-l.lat)<.01&&Math.abs(x.lon-l.lon)<.01)&&a.findIndex(z=>z.name===l.name)===i).slice(0,9);
@@ -782,7 +907,7 @@ function renderHy(){const v=$('#hyVar').value,mode=$('#hyMode').value,V=HY_VARS[
   $('#hHy').textContent=`${V.lab} ${mode==='anom'?'(diferença para a normal 1991 a 2020)':''} ano a ano`;
   $('#hHyT').textContent=`${V.lab} por ano${mode==='anom'?': diferença para a normal':''}`;
   /* aviso de célula de chuva compartilhada */
-  const own=new Map(),notes=[];C.forEach(x=>{const ck=x.c.cell.join(',');if(own.has(ck)){const o=own.get(ck);notes.push(`${x.l.name} e ${o.l.name} caem na mesma célula do ERA5 (~25 km): a chuva é a mesma; a temperatura difere pela altitude (${nf(x.c.elev,0)} m e ${nf(o.c.elev,0)} m).`)}else own.set(ck,x)});
+  const own=new Map(),notes=[];C.forEach(x=>{if(!x.c.cell)return;const ck=x.c.cell.join(',');if(own.has(ck)){const o=own.get(ck);notes.push(`${x.l.name} e ${o.l.name} caem na mesma célula do ERA5 (~25 km): a chuva é a mesma; a temperatura difere pela altitude (${nf(x.c.elev,0)} m e ${nf(o.c.elev,0)} m).`)}else own.set(ck,x)});
   $('#hyNote').textContent=(ys.length?'':'Digite os anos que quer ver, por exemplo 2000, 2005, 2016-2021. ')+notes.join(' ');
   if(!C.length||!ys.length){S.charts.cHy?.destroy();delete S.charts.cHy;S.charts.cHyM?.destroy();delete S.charts.cHyM;$('#tHy').innerHTML='';$('#hyCity').innerHTML='';return}
   const val=(x,y)=>hyVal(x.c,y,v,mode);

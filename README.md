@@ -4,7 +4,7 @@ Aplicação web estática (um único `public/index.html`) para previsibilidade d
 
 ## Módulos
 
-- **Amanhã**: probabilidades por ensemble (ECMWF IFS, NOAA GFS, DWD ICON; ~120 membros) comparadas à climatologia 1991 a 2020.
+- **Amanhã**: probabilidades por ensemble (ECMWF IFS, NOAA GFS, DWD ICON; ~120 membros) comparadas à climatologia 1991 a 2020, próximos dias e risco para a saúde (calor, ar seco, sol e frio) com orientações para a população.
 - **El Niño e clima local**: ONI (NOAA CPC) desde 1950 cruzado com a reanálise ERA5 do local: correlação por estação, composição por fase, anos análogos, acumulado e extremos.
 - **Comparar regiões**: correlação ONI × chuva para várias cidades, com mapa e perspectiva para a próxima estação a partir do ONI atual.
 - **Clima por ano**: temperatura média, máximas, mínimas, dias de calor extremo e chuva de cada cidade, ano a ano desde 1991, comparando cidades e anos escolhidos (ex.: 2000, 2005, 2016-2021) e mês a mês.
@@ -13,7 +13,7 @@ Aplicação web estática (um único `public/index.html`) para previsibilidade d
 
 ## Fontes
 
-Open-Meteo (Forecast, Ensemble, Archive/ERA5, Flood/GloFAS, Geocoding), NOAA CPC (ONI), USGS (FDSN Event API), OpenStreetMap. Todas consultadas diretamente pelo navegador, sem servidor nem chave de API.
+Open-Meteo (Forecast, Ensemble, Archive/ERA5, Flood/GloFAS, Geocoding), NOAA CPC (ONI), USGS (FDSN Event API), OpenStreetMap. Fontes reserva, que assumem se a principal cair: MET Norway e CPTEC/INPE (previsão), NASA POWER (histórico) e Photon (busca). Todas consultadas diretamente pelo navegador, sem servidor nem chave de API.
 
 ## Publicação
 
