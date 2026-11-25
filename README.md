@@ -1,0 +1,23 @@
+# Sentinela Clima
+
+Aplicação web estática (um único `index.html`) para previsibilidade de chuva, temperatura, tempestades, ventania, cheias e terremotos, com análise do impacto do El Niño e da La Niña por cidade e região.
+
+## Módulos
+
+- **Amanhã**: probabilidades por ensemble (ECMWF IFS, NOAA GFS, DWD ICON; ~120 membros) comparadas à climatologia 1991 a 2020.
+- **El Niño e clima local**: ONI (NOAA CPC) desde 1950 cruzado com a reanálise ERA5 do local: correlação por estação, composição por fase, anos análogos, acumulado e extremos.
+- **Comparar regiões**: correlação ONI × chuva para várias cidades, com mapa.
+- **Terremotos**: taxa histórica e probabilidade de Poisson (USGS, desde 1973) e eventos recentes.
+- **Rios e cheias**: vazão GloFAS com previsão de 60 dias e limiares de retorno (desde 1984).
+
+## Fontes
+
+Open-Meteo (Forecast, Ensemble, Archive/ERA5, Flood/GloFAS, Geocoding), NOAA CPC (ONI), USGS (FDSN Event API), OpenStreetMap. Todas consultadas diretamente pelo navegador, sem servidor nem chave de API.
+
+## Publicação
+
+Netlify: importar este repositório, sem comando de build, diretório de publicação `.` (já definido em `netlify.toml`).
+
+## Limites
+
+A API gratuita da Open-Meteo é para uso não comercial e tem cotas por minuto, hora e dia; séries longas consomem mais cota. Terremotos não têm previsão de data e hora: o módulo mostra apenas probabilidades de longo prazo. Esta ferramenta não substitui os alertas oficiais (INMET, Cemaden, APAC, Defesa Civil 199).
