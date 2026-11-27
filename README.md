@@ -11,6 +11,10 @@ Aplicação web estática (um único `public/index.html`) para previsibilidade d
 - **Terremotos**: taxa histórica e probabilidade de Poisson (USGS, desde 1973) e eventos recentes.
 - **Rios e cheias**: vazão GloFAS com previsão de 60 dias e limiares de retorno (série GloFAS disponível desde 1997).
 
+## Compartilhar
+
+Links com cidade (por exemplo `/?local=Tacaratu&lat=-9.100&lon=-38.150&uf=PE`) mostram, no WhatsApp e nas redes sociais, a temperatura atual da cidade e a previsão de amanhã num cartão gerado na hora (Netlify Edge Functions). Links sem cidade mostram a prévia geral.
+
 ## Fontes
 
 Open-Meteo (Forecast, Ensemble, Archive/ERA5, Flood/GloFAS, Geocoding), NOAA CPC (ONI), USGS (FDSN Event API), OpenStreetMap. Fontes reserva, que assumem se a principal cair: MET Norway e CPTEC/INPE (previsão), NASA POWER (histórico) e Photon (busca). Todas consultadas diretamente pelo navegador, sem servidor nem chave de API.
