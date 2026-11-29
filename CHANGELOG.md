@@ -5,7 +5,8 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado]
 
 ### Adicionado
-- Botões Star e Fork do GitHub no topo do site, com a contagem de estrelas e forks do projeto (API do GitHub com o shields.io de reserva, guardada por 1 hora no navegador; se as duas falharem, os botões aparecem sem números).
+- Ícone do GitHub no topo do site, com o número de estrelas ao lado quando houver (como em shadcn/ui, Supabase e Umami).
+- Rodapé em todas as abas: projeto de código aberto (MIT), links para o GitHub, relatar problema, como contribuir e novidades, e telefones de emergência.
 
 ### Corrigido
 - No computador, o menu de abas (Previsão, El Niño, Regiões...) ficava encostado na borda da janela; agora fica alinhado ao título e ao conteúdo em qualquer largura.
