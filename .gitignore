@@ -1,2 +1,13 @@
-# Local Netlify folder
+# Pasta local do Netlify (ligação com o site)
 .netlify
+
+# Sistema e editores
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Dependências e segredos locais
+node_modules/
+.env
+.env.*

@@ -1,0 +1,22 @@
+{
+  "fmt": {
+    "lineWidth": 120,
+    "include": [
+      "netlify/"
+    ]
+  },
+  "lint": {
+    "include": [
+      "netlify/"
+    ],
+    "rules": {
+      "exclude": [
+        "no-import-prefix"
+      ]
+    }
+  },
+  "tasks": {
+    "check": "deno check --allow-import netlify/edge-functions/og-cidade.ts netlify/edge-functions/og-imagem.tsx",
+    "verify": "deno fmt --check && deno lint && deno task check"
+  }
+}

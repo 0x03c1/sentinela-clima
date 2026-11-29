@@ -1,0 +1,16 @@
+name: Ideia
+description: Sugestão de recurso, fonte de dados ou melhoria
+labels: [ideia]
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Ideia
+      description: O que você gostaria que o site fizesse e para quem isso ajuda.
+    validations:
+      required: true
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Fonte de dados (se houver)
+      description: API ou órgão que tem o dado, se é gratuito e se libera CORS.

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Emergência ou alerta de tempo
+    url: https://portal.inmet.gov.br/
+    about: Este projeto não é canal oficial. Em emergência ligue para a Defesa Civil (199), Bombeiros (193) ou SAMU (192).

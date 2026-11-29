@@ -1043,7 +1043,7 @@ async function hyLoadAll(){if(hyBusy)return;hyBusy=true;
   finally{hyBusy=false}}
 /* anos digitados: "2000, 2005, 2016-2021", "2016 a 2021" */
 function hyYears(){const now=new Date().getFullYear(),ys=new Set();
-  ($('#hyYears').value||'').replace(/(\d{4})\s*(?:-|–|—|a|até)\s*(\d{4})/g,'$1-$2').split(/[,;\s]+/).forEach(t=>{const m=t.match(/^(\d{4})(?:-(\d{4}))?$/);if(!m)return;let a=+m[1],b=+(m[2]||m[1]);if(a>b)[a,b]=[b,a];for(let y=Math.max(1991,a);y<=Math.min(now,b);y++)ys.add(y)});
+  ($('#hyYears').value||'').replace(/(\d{4})\s*(?:-|\u2013|\u2014|a|até)\s*(\d{4})/g,'$1-$2').split(/[,;\s]+/).forEach(t=>{const m=t.match(/^(\d{4})(?:-(\d{4}))?$/);if(!m)return;let a=+m[1],b=+(m[2]||m[1]);if(a>b)[a,b]=[b,a];for(let y=Math.max(1991,a);y<=Math.min(now,b);y++)ys.add(y)});
   return[...ys].sort((a,b)=>a-b).slice(-60)}
 const hyFull=(C,k)=>{const x=C.M[k];return x&&x[8]>=new Date(Math.floor(k/12),k%12+1,0).getDate()*.9?x:null};
 const hyCompleteMonths=(C,y)=>[...Array(12).keys()].filter(m=>hyFull(C,y*12+m));
