@@ -1187,9 +1187,12 @@ const h=location.hash.slice(1);if(['amanha','enso','regioes','anos','sismos','ri
     a.setAttribute('aria-label',`${id==='#ghStar'?'Star':'Fork'} no GitHub, ${n} ${n===1?um:v} (abre em nova aba)`)}};
   let c;try{c=JSON.parse(localStorage.getItem(K)||'null')}catch{}
   if(c&&isF(c.s))show(c);if(c&&Date.now()-c.t<36e5)return;
-  setTimeout(()=>fetch('https://api.github.com/repos/0x03c1/sentinela-clima',{headers:{accept:'application/vnd.github+json'}})
-    .then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const d={s:j.stargazers_count,f:j.forks_count,t:Date.now()};if(!isF(d.s))return;show(d);try{localStorage.setItem(K,JSON.stringify(d))}catch{}})
-    .catch(()=>{}),1500)})();
+  /* API do GitHub (60 consultas/h por IP, muitos IPs de celular são compartilhados); reserva: shields.io, que tem cache próprio */
+  const R='0x03c1/sentinela-clima',num=x=>{const m=String(x??'').match(/^([\d.]+)\s*(k)?$/i);return m?Math.round(parseFloat(m[1])*(m[2]?1000:1)):NaN};
+  const gh=()=>fetch(`https://api.github.com/repos/${R}`).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>({s:j.stargazers_count,f:j.forks_count}));
+  const sh=()=>Promise.all(['stars','forks'].map(k=>fetch(`https://img.shields.io/github/${k}/${R}.json`).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>num(j.value??j.message)))).then(([s,f])=>({s,f}));
+  const ok=d=>isF(d.s)&&isF(d.f)?d:Promise.reject('sem números');
+  setTimeout(()=>gh().then(ok).catch(()=>sh().then(ok)).then(d=>{d.t=Date.now();show(d);try{localStorage.setItem(K,JSON.stringify(d))}catch{}}).catch(()=>{}),1500)})();
 }
 </script>
 </body>
