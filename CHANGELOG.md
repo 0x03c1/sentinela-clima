@@ -5,7 +5,7 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado]
 
 ### Adicionado
-- Botão do GitHub no topo do site, com link para o código aberto do projeto.
+- Botões Star e Fork do GitHub no topo do site, com a contagem de estrelas e forks do projeto (API pública do GitHub, guardada por 1 hora no navegador; sem a API, os botões aparecem sem números).
 
 ### Corrigido
 - No computador, o menu de abas (Previsão, El Niño, Regiões...) ficava encostado na borda da janela; agora fica alinhado ao título e ao conteúdo em qualquer largura.
