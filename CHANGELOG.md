@@ -2,6 +2,11 @@
 
 Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Corrigido
+- No computador, o menu de abas (Previsão, El Niño, Regiões...) ficava encostado na borda da janela; agora fica alinhado ao título e ao conteúdo em qualquer largura.
+
 ## [1.0.0] - 2026-11-28
 
 Primeira versão pública.
@@ -60,6 +65,7 @@ Primeira versão pública.
 ### Adicionado
 - Primeira versão: previsão probabilística de amanhã por ensemble, impacto do El Niño e da La Niña por cidade, comparação de regiões, risco sísmico (USGS) e cheias de rios (GloFAS).
 
+[Não lançado]: https://github.com/0x03c1/sentinela-clima/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/0x03c1/sentinela-clima/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/0x03c1/sentinela-clima/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/0x03c1/sentinela-clima/compare/v0.5.0...v0.6.0

@@ -93,7 +93,7 @@ main:focus{outline:none}
 .oni strong{font-family:"Red Hat Display",system-ui,sans-serif;font-size:18px}
 .scale{height:10px;border-radius:6px;margin-top:8px;background:linear-gradient(90deg,#2a46c9,#5b9cff 30%,#8d97c4 45%,#8d97c4 55%,#f59f4a 70%,#e8452c);position:relative}
 .scale i{position:absolute;top:-4px;width:4px;height:18px;background:#fff;border-radius:2px;transform:translateX(-2px)}
-.tabs{display:flex;gap:6px;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:900}
+.tabs{display:flex;gap:6px;padding:0 max(4vw - 16px,(100% - 1240px) / 2 - 16px,0px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:900}
 .tabs button{flex:none;background:transparent;color:var(--mut);border-radius:0;border-bottom:3px solid transparent;font-weight:600}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
 .tabs button:hover{color:var(--ink);filter:none}
