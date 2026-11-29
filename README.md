@@ -41,6 +41,7 @@ netlify/edge-functions/ prévia de link por cidade (Deno)
 netlify/lib/            consulta do tempo e textos usados pelas funções
 scripts/                verificações da CI
 assets-src/             fonte do cartão geral de compartilhamento
+docs/decisoes.md        decisões de projeto e o que não pode regredir
 docs/img/               capturas de tela do README
 ```
 
